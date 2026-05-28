@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="id" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InCustoms AI — Platform Kepabeanan Cerdas Indonesia</title>
+    <meta name="description" content="InCustoms AI adalah platform kepabeanan berbasis kecerdasan buatan untuk otomatisasi dokumen, klasifikasi HS Code, dan compliance checking real-time.">
+    <meta name="author" content="PT. INTI">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Particle Background Canvas -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="#" class="nav-logo">
+                <div class="logo-icon">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                        <rect width="32" height="32" rx="8" fill="url(#logo-gradient)"/>
+                        <path d="M8 16L14 10L20 16L14 22L8 16Z" fill="white" opacity="0.9"/>
+                        <path d="M14 16L20 10L26 16L20 22L14 16Z" fill="white" opacity="0.6"/>
+                        <defs>
+                            <linearGradient id="logo-gradient" x1="0" y1="0" x2="32" y2="32">
+                                <stop stop-color="#00d4ff"/>
+                                <stop offset="1" stop-color="#0066ff"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <span class="logo-text">InCustoms<span class="logo-ai">AI</span></span>
+            </a>
+            <div class="nav-links" id="nav-links">
+                <a href="#features" class="nav-link">Fitur</a>
+                <a href="#how-it-works" class="nav-link">Tentang</a>
+                <a href="#faq" class="nav-link">Pertanyaan</a>
+                <a href="#testimonials" class="nav-link">Pusat Bantuan</a>
+                <a href="#contact" class="nav-link">Kontak</a>
+            </div>
+            <div class="nav-actions">
+                <a href="login.html" class="btn-ghost" id="btn-login">Masuk</a>
+                <a href="login.html#register" class="btn-primary" id="btn-register">Mulai Gratis</a>
+            </div>
+            <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+        <div class="hero-glow"></div>
+        <div class="hero-grid-bg"></div>
+        <div class="hero-container">
+            <div class="hero-content">
+                <div class="hero-badge animate-fade-in">
+                    <span class="badge-dot"></span>
+                    <span>Solusi Cerdas Kepabeanan Berbasis AI</span>
+                </div>
+                <h1 class="hero-title animate-fade-in-up">
+                    Customs Intelligence,
+                    <br>
+                    <span class="gradient-text">Automated.</span>
+                </h1>
+                <p class="hero-subtitle animate-fade-in-up delay-1">
+                    Otomatisasi dokumen kepabeanan Anda dengan kecerdasan buatan. 
+                    Terintegrasi langsung dengan CEISA 4.0, hemat waktu hingga 50%, 
+                    dan kurangi risiko human error dalam proses impor-ekspor.
+                </p>
+                <div class="hero-cta animate-fade-in-up delay-2">
+                    <a href="login.html#register" class="btn-primary btn-lg" id="hero-cta-primary">
+                        <span>Mulai Sekarang</span>
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M4 10H16M16 10L11 5M16 10L11 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </a>
+                    <a href="#demo" class="btn-outline btn-lg" id="hero-cta-demo">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.5"/>
+                            <path d="M8 7L14 10L8 13V7Z" fill="currentColor"/>
+                        </svg>
+                        <span>Lihat Demo</span>
+                    </a>
+                </div>
+                <div class="hero-stats animate-fade-in-up delay-3">
+                    <div class="stat-item">
+                        <span class="stat-number" data-target="50">0</span>
+                        <span class="stat-plus">%</span>
+                        <span class="stat-label">Hemat Waktu</span>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <span class="stat-number" data-target="98">0</span>
+                        <span class="stat-plus">.5%</span>
+                        <span class="stat-label">Akurasi AI</span>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <span class="stat-number" data-target="100">0</span>
+                        <span class="stat-plus">+</span>
+                        <span class="stat-label">Perusahaan PPJK</span>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-visual animate-fade-in-right delay-1">
+                <div class="dashboard-preview">
+                    <div class="preview-header">
+                        <div class="preview-dots">
+                            <span class="dot red"></span>
+                            <span class="dot yellow"></span>
+                            <span class="dot green"></span>
+                        </div>
+                        <span class="preview-title">InCustoms Dashboard</span>
+                    </div>
+                    <div class="preview-body">
+                        <div class="preview-sidebar">
+                            <div class="sidebar-item active">
+                                <div class="sidebar-icon">📊</div>
+                                <span>Dashboard</span>
+                            </div>
+                            <div class="sidebar-item">
+                                <div class="sidebar-icon">📄</div>
+                                <span>Dokumen</span>
+                            </div>
+                            <div class="sidebar-item">
+                                <div class="sidebar-icon">🔍</div>
+                                <span>HS Code</span>
+                            </div>
+                            <div class="sidebar-item">
+                                <div class="sidebar-icon">✅</div>
+                                <span>Compliance</span>
+                            </div>
+                            <div class="sidebar-item">
+                                <div class="sidebar-icon">📈</div>
+                                <span>Analytics</span>
+                            </div>
+                        </div>
+                        <div class="preview-main">
+                            <div class="preview-cards-row">
+                                <div class="mini-card blue">
+                                    <span class="mini-card-value">1,247</span>
+                                    <span class="mini-card-label">Shipments</span>
+                                    <div class="mini-card-trend up">↑ 12%</div>
+                                </div>
+                                <div class="mini-card green">
+                                    <span class="mini-card-value">98.5%</span>
+                                    <span class="mini-card-label">Accuracy</span>
+                                    <div class="mini-card-trend up">↑ 2.3%</div>
+                                </div>
+                                <div class="mini-card purple">
+                                    <span class="mini-card-value">342</span>
+                                    <span class="mini-card-label">Pending</span>
+                                    <div class="mini-card-trend down">↓ 8%</div>
+                                </div>
+                            </div>
+                            <div class="preview-chart">
+                                <div class="chart-header">
+                                    <span>Aktivitas Kepabeanan</span>
+                                    <span class="chart-period">30 Hari</span>
+                                </div>
+                                <div class="chart-bars">
+                                    <div class="bar" style="height: 40%"></div>
+                                    <div class="bar" style="height: 65%"></div>
+                                    <div class="bar" style="height: 50%"></div>
+                                    <div class="bar" style="height: 80%"></div>
+                                    <div class="bar" style="height: 55%"></div>
+                                    <div class="bar" style="height: 90%"></div>
+                                    <div class="bar active" style="height: 75%"></div>
+                                    <div class="bar" style="height: 60%"></div>
+                                    <div class="bar" style="height: 85%"></div>
+                                    <div class="bar" style="height: 70%"></div>
+                                    <div class="bar" style="height: 45%"></div>
+                                    <div class="bar" style="height: 95%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="floating-card card-1 animate-float">
+                    <div class="floating-icon">🤖</div>
+                    <div class="floating-text">
+                        <span class="floating-title">AI Processing</span>
+                        <span class="floating-desc">HS Code: 8471.30.10</span>
+                    </div>
+                    <div class="floating-status success">✓</div>
+                </div>
+                <div class="floating-card card-2 animate-float-delayed">
+                    <div class="floating-icon">🛡️</div>
+                    <div class="floating-text">
+                        <span class="floating-title">Compliance Check</span>
+                        <span class="floating-desc">Status: Verified</span>
+                    </div>
+                    <div class="floating-status success">✓</div>
+                </div>
+            </div>
+        </div>
+        <div class="hero-scroll-indicator">
+            <div class="scroll-mouse">
+                <div class="scroll-dot"></div>
+            </div>
+            <span>Scroll untuk melihat lebih</span>
+        </div>
+    </section>
+
+    <!-- Trusted By Section -->
+    <section class="trusted-section">
+        <div class="container">
+            <p class="trusted-label">Dipercaya oleh perusahaan logistik terkemuka</p>
+            <div class="trusted-logos">
+                <div class="logo-item">PELINDO</div>
+                <div class="logo-item">PERTAMINA</div>
+                <div class="logo-item">ASTRA</div>
+                <div class="logo-item">TELKOM</div>
+                <div class="logo-item">GARUDA</div>
+                <div class="logo-item">BRI</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section" id="features">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-badge">Fitur Unggulan</span>
+                <h2 class="section-title">Semua yang Anda Butuhkan<br>untuk <span class="gradient-text">Kepabeanan Modern</span></h2>
+                <p class="section-subtitle">Platform terintegrasi dengan AI canggih untuk mengelola seluruh proses kepabeanan dari hulu ke hilir</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card" id="feature-ai-scanner">
+                    <div class="feature-icon-wrapper">
+                        <div class="feature-icon">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                <polyline points="14,2 14,8 20,8"/>
+                                <line x1="16" y1="13" x2="8" y2="13"/>
+                                <line x1="16" y1="17" x2="8" y2="17"/>
+                                <polyline points="10,9 9,9 8,9"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <h3 class="feature-title">Otomasi Dokumen</h3>
+                    <p class="feature-desc">Otomatisasi input dokumen kepabeanan seperti PIB, PEB, RKSP, dan Manifest. Hemat waktu hingga 50% dalam pengisian dokumen.</p>
+                    <div class="feature-tags">
+                        <span class="tag">Auto-fill</span>
+                        <span class="tag">PIB</span>
+                        <span class="tag">PEB</span>
+                    </div>
+                </div>
+                <div class="feature-card" id="feature-hs-code">
+                    <div class="feature-icon-wrapper">
+                        <div class="feature-icon cyan">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 2a10 10 0 1 0 10 10H12V2z"/>
+                                <path d="M20 12a8 8 0 0 0-8-8v8h8z" opacity="0.5"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <h3 class="feature-title">Integrasi CEISA 4.0</h3>
+                    <p class="feature-desc">Terhubung langsung dengan sistem CEISA 4.0 milik Direktorat Jenderal Bea dan Cukai untuk proses impor-ekspor yang lebih cepat.</p>
+                    <div class="feature-tags">
+                        <span class="tag">CEISA</span>
+                        <span class="tag">DJBC</span>
+                        <span class="tag">Real-time</span>
+                    </div>
+                </div>
+                <div class="feature-card" id="feature-tariff">
+                    <div class="feature-icon-wrapper">
+                        <div class="feature-icon green">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                                <path d="M12 9v6M9 12h6"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <h3 class="feature-title">HS Code Classifier</h3>
+                    <p class="feature-desc">Klasifikasi HS Code otomatis menggunakan AI dengan database BTKI terlengkap. Terintegrasi dengan data INSW INTR.</p>
+                    <div class="feature-tags">
+                        <span class="tag">BTKI 2025</span>
+                        <span class="tag">INSW</span>
+                        <span class="tag">AI</span>
+                    </div>
+                </div>
+                <div class="feature-card" id="feature-compliance">
+                    <div class="feature-icon-wrapper">
+                        <div class="feature-icon purple">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                <path d="M9 12l2 2 4-4"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <h3 class="feature-title">Kepatuhan Regulasi</h3>
+                    <p class="feature-desc">Sistem auto-update berdasarkan regulasi kepabeanan terbaru. Notifikasi langsung saat ada perubahan kebijakan lartas.</p>
+                    <div class="feature-tags">
+                        <span class="tag">Lartas</span>
+                        <span class="tag">Update</span>
+                        <span class="tag">Alert</span>
+                    </div>
+                </div>
+                <div class="feature-card" id="feature-tracking">
+                    <div class="feature-icon-wrapper">
+                        <div class="feature-icon orange">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="10" r="3"/>
+                                <path d="M12 21.7C17.3 17 20 13 20 10a8 8 0 1 0-16 0c0 3 2.7 7 8 11.7z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <h3 class="feature-title">Dashboard Interaktif</h3>
+                    <p class="feature-desc">Kelola dan pantau seluruh proses kepabeanan dari satu dashboard. Monitoring status dokumen dan shipment real-time.</p>
+                    <div class="feature-tags">
+                        <span class="tag">Monitoring</span>
+                        <span class="tag">Status</span>
+                        <span class="tag">Laporan</span>
+                    </div>
+                </div>
+                <div class="feature-card" id="feature-analytics">
+                    <div class="feature-icon-wrapper">
+                        <div class="feature-icon pink">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M18 20V10M12 20V4M6 20v-6"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <h3 class="feature-title">Akurasi Tinggi</h3>
+                    <p class="feature-desc">Kurangi risiko kesalahan input (human error) yang sering menjadi penyebab penundaan proses kepabeanan dan denda.</p>
+                    <div class="feature-tags">
+                        <span class="tag">Validasi</span>
+                        <span class="tag">Auto-check</span>
+                        <span class="tag">Akurat</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="how-section" id="how-it-works">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-badge">Cara Kerja</span>
+                <h2 class="section-title">Tiga Langkah Mudah<br>Menuju <span class="gradient-text">Kepabeanan Cerdas</span></h2>
+            </div>
+            <div class="steps-container">
+                <div class="step-card" id="step-1">
+                    <div class="step-number">01</div>
+                    <div class="step-content">
+                        <h3>Upload Dokumen</h3>
+                        <p>Unggah Invoice, Packing List, Bill of Lading, atau dokumen kepabeanan lainnya. AI kami akan mengekstrak semua data penting secara otomatis.</p>
+                    </div>
+                    <div class="step-visual">
+                        <div class="upload-animation">
+                            <div class="upload-zone">
+                                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                    <polyline points="17,8 12,3 7,8"/>
+                                    <line x1="12" y1="3" x2="12" y2="15"/>
+                                </svg>
+                                <span>Drag & Drop</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="step-connector">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+                        <path d="M5 12h14M12 5l7 7-7 7" stroke="url(#arrow-grad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <defs>
+                            <linearGradient id="arrow-grad">
+                                <stop stop-color="#00d4ff"/>
+                                <stop offset="1" stop-color="#0066ff"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="step-card" id="step-2">
+                    <div class="step-number">02</div>
+                    <div class="step-content">
+                        <h3>AI & CEISA 4.0 Memproses</h3>
+                        <p>Sistem AI menganalisis dokumen, mengklasifikasi HS Code, menghitung tarif, dan mengirimkan data langsung ke sistem CEISA 4.0 secara otomatis.</p>
+                    </div>
+                    <div class="step-visual">
+                        <div class="processing-animation">
+                            <div class="process-ring">
+                                <div class="ring-progress"></div>
+                                <div class="ring-center">
+                                    <span>AI</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="step-connector">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+                        <path d="M5 12h14M12 5l7 7-7 7" stroke="url(#arrow-grad2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <defs>
+                            <linearGradient id="arrow-grad2">
+                                <stop stop-color="#00d4ff"/>
+                                <stop offset="1" stop-color="#0066ff"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="step-card" id="step-3">
+                    <div class="step-number">03</div>
+                    <div class="step-content">
+                        <h3>Hasil Instan</h3>
+                        <p>Dapatkan hasil lengkap: HS Code yang tepat, perhitungan tarif akurat, status compliance, dan dokumen siap submit ke CEISA 4.0.</p>
+                    </div>
+                    <div class="step-visual">
+                        <div class="result-animation">
+                            <div class="result-check">
+                                <svg width="48" height="48" viewBox="0 0 24 24" fill="none">
+                                    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/>
+                                    <path d="M8 12l3 3 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section class="pricing-section" id="pricing">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-badge">Harga</span>
+                <h2 class="section-title">Pilih Paket yang<br><span class="gradient-text">Sesuai Kebutuhan</span></h2>
+                <p class="section-subtitle">Mulai gratis, upgrade kapan saja. Tanpa biaya tersembunyi.</p>
+            </div>
+            <div class="pricing-toggle">
+                <span class="toggle-label active" id="toggle-monthly">Bulanan</span>
+                <button class="toggle-switch" id="pricing-toggle" aria-label="Toggle pricing">
+                    <div class="toggle-thumb"></div>
+                </button>
+                <span class="toggle-label" id="toggle-yearly">Tahunan <span class="save-badge">Hemat 20%</span></span>
+            </div>
+            <div class="pricing-grid">
+                <div class="pricing-card" id="plan-starter">
+                    <div class="pricing-header">
+                        <h3 class="plan-name">Starter</h3>
+                        <p class="plan-desc">Untuk PPJK dan usaha kecil</p>
+                    </div>
+                    <div class="pricing-amount">
+                        <span class="currency">Rp</span>
+                        <span class="price" data-monthly="499" data-yearly="399">499</span>
+                        <span class="period">rb/bulan</span>
+                    </div>
+                    <ul class="plan-features">
+                        <li class="included">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 8l3 3 5-5" stroke="#10B981" stroke-width="2" stroke-linecap="round"/></svg>
+                            100 dokumen/bulan
+                        </li>
+                        <li class="included">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 8l3 3 5-5" stroke="#10B981" stroke-width="2" stroke-linecap="round"/></svg>
+                            HS Code Classifier
+                        </li>
+                        <li class="included">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 8l3 3 5-5" stroke="#10B981" stroke-width="2" stroke-linecap="round"/></svg>
+                            Tariff Calculator
+                        </li>
+                        <li class="included">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 8l3 3 5-5" stroke="#10B981" stroke-width="2" stroke-linecap="round"/></svg>
+                            Basic Analytics
+                        </li>
+                        <li class="excluded">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke="#64748b" stroke-width="2" stroke-linecap="round"/></svg>
+                            API Access
+                        </li>
+                    </ul>
+                    <a href="#" class="btn-outline btn-full" id="btn-starter">Pilih Starter</a>
+                </div>
+                <div class="pricing-card popular" id="plan-professional">
+                    <div class="popular-badge">Paling Populer</div>
+                    <div class="pricing-header">
+                        <h3 class="plan-name">Professional</h3>
+                        <p class="plan-desc">Untuk perusahaan menengah</p>
+                    </div>
+                    <div class="pricing-amount">
+                        <span class="currency">Rp</span>
+                        <span class="price" data-monthly="1499" data-yearly="1199">1.499</span>
+                        <span class="period">rb/bulan</span>
+                    </div>
+                    <ul class="plan-features">
+                        <li class="included">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 8l3 3 5-5" stroke="#10B981" stroke-width="2" stroke-linecap="round"/></svg>
+                            Unlimited dokumen
+                        </li>
+                        <li class="included">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 8l3 3 5-5" stroke="#10B981" stroke-width="2" stroke-linecap="round"/></svg>
+                            Semua fitur Starter
+                        </li>
+                        <li class="included">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 8l3 3 5-5" stroke="#10B981" stroke-width="2" stroke-linecap="round"/></svg>
+                            Compliance Engine
+                        </li>
+                        <li class="included">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 8l3 3 5-5" stroke="#10B981" stroke-width="2" stroke-linecap="round"/></svg>
+                            Advanced Analytics
+                        </li>
+                        <li class="included">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 8l3 3 5-5" stroke="#10B981" stroke-width="2" stroke-linecap="round"/></svg>
+                            API Access
+                        </li>
+                        <li class="included">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 8l3 3 5-5" stroke="#10B981" stroke-width="2" stroke-linecap="round"/></svg>
+                            Priority Support
+                        </li>
+                    </ul>
+                    <a href="#" class="btn-primary btn-full" id="btn-professional">Pilih Professional</a>
+                </div>
+                <div class="pricing-card" id="plan-enterprise">
+                    <div class="pricing-header">
+                        <h3 class="plan-name">Enterprise</h3>
+                        <p class="plan-desc">Untuk korporasi besar</p>
+                    </div>
+                    <div class="pricing-amount">
+                        <span class="currency">Custom</span>
+                        <span class="price-custom">Hubungi Kami</span>
+                    </div>
+                    <ul class="plan-features">
+                        <li class="included">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 8l3 3 5-5" stroke="#10B981" stroke-width="2" stroke-linecap="round"/></svg>
+                            Semua fitur Professional
+                        </li>
+                        <li class="included">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 8l3 3 5-5" stroke="#10B981" stroke-width="2" stroke-linecap="round"/></svg>
+                            Dedicated Account Manager
+                        </li>
+                        <li class="included">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 8l3 3 5-5" stroke="#10B981" stroke-width="2" stroke-linecap="round"/></svg>
+                            Custom Integration
+                        </li>
+                        <li class="included">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 8l3 3 5-5" stroke="#10B981" stroke-width="2" stroke-linecap="round"/></svg>
+                            SLA 99.9% Uptime
+                        </li>
+                        <li class="included">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 8l3 3 5-5" stroke="#10B981" stroke-width="2" stroke-linecap="round"/></svg>
+                            On-premise Option
+                        </li>
+                    </ul>
+                    <a href="#" class="btn-outline btn-full" id="btn-enterprise">Hubungi Sales</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="testimonials-section" id="testimonials">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-badge">Testimoni</span>
+                <h2 class="section-title">Apa Kata <span class="gradient-text">Klien Kami</span></h2>
+            </div>
+            <div class="testimonials-grid">
+                <div class="testimonial-card" id="testimonial-1">
+                    <div class="testimonial-stars">★★★★★</div>
+                    <p class="testimonial-text">"InCustoms AI telah mengubah cara kami bekerja. Proses yang dulunya memakan waktu berjam-jam kini selesai dalam hitungan menit. Akurasi klasifikasi HS Code-nya luar biasa."</p>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">BA</div>
+                        <div class="author-info">
+                            <span class="author-name">Budi Arianto</span>
+                            <span class="author-role">Direktur Operasional, PT. Maju Logistik</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card" id="testimonial-2">
+                    <div class="testimonial-stars">★★★★★</div>
+                    <p class="testimonial-text">"Compliance engine-nya sangat membantu kami menghindari masalah regulasi. Notifikasi real-time untuk perubahan kebijakan lartas membuat kami selalu siap."</p>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">SS</div>
+                        <div class="author-info">
+                            <span class="author-name">Sri Suryani</span>
+                            <span class="author-role">Head of Customs, PT. Global Shipping</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card" id="testimonial-3">
+                    <div class="testimonial-stars">★★★★★</div>
+                    <p class="testimonial-text">"ROI yang kami dapatkan luar biasa. Dalam 3 bulan, kami berhasil mengurangi waktu proses kepabeanan sebesar 70% dan biaya operasional turun 40%."</p>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">RA</div>
+                        <div class="author-info">
+                            <span class="author-name">Rizky Aditya</span>
+                            <span class="author-role">CEO, PT. Cepat Cargo Indonesia</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="faq-section" id="faq">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-badge">Pertanyaan</span>
+                <h2 class="section-title">Pertanyaan yang<br>Sering <span class="gradient-text">Ditanyakan</span></h2>
+                <p class="section-subtitle">Temukan jawaban untuk pertanyaan umum tentang InCustoms AI</p>
+            </div>
+            <div class="faq-grid">
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <span>Apa itu InCustoms AI?</span>
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>InCustoms AI adalah platform otomasi dokumen kepabeanan berbasis kecerdasan buatan (AI) yang terintegrasi langsung dengan sistem CEISA 4.0 milik Direktorat Jenderal Bea dan Cukai. Platform ini membantu perusahaan PPJK dan importir/eksportir mengotomasi pengisian dokumen PIB, PEB, RKSP, dan Manifest dengan akurasi tinggi.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <span>Bagaimana integrasi dengan CEISA 4.0?</span>
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>InCustoms AI terhubung langsung ke sistem CEISA 4.0 milik DJBC. Dokumen yang telah diisi dan divalidasi oleh AI dapat langsung disubmit ke CEISA secara otomatis. Status persetujuan dokumen juga dapat dipantau secara real-time dari dashboard InCustoms.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <span>Berapa akurasi klasifikasi HS Code?</span>
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>AI InCustoms memiliki akurasi klasifikasi HS Code hingga 98.5% berdasarkan database BTKI 2025 terlengkap. Sistem juga terintegrasi dengan data INSW INTR untuk validasi silang dan memastikan kepatuhan terhadap regulasi terbaru.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <span>Dokumen apa saja yang didukung?</span>
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>InCustoms AI mendukung otomasi dokumen kepabeanan utama: PIB (Pemberitahuan Impor Barang), PEB (Pemberitahuan Ekspor Barang), RKSP (Rencana Kedatangan Sarana Pengangkut), Manifest, Invoice, Packing List, Bill of Lading, dan dokumen pendukung lainnya.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <span>Bagaimana dengan kepatuhan regulasi (compliance)?</span>
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Sistem secara otomatis memperbarui data berdasarkan regulasi kepabeanan terbaru termasuk perubahan PMK dan ketentuan lartas. Anda akan mendapatkan notifikasi langsung saat ada perubahan kebijakan yang mempengaruhi dokumen atau klasifikasi HS Code Anda.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <span>Apakah data saya aman?</span>
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Keamanan data adalah prioritas utama kami. InCustoms AI menggunakan enkripsi end-to-end, server yang berlokasi di Indonesia, dan mematuhi standar keamanan data pemerintah. Akses ke data dibatasi berdasarkan role dan izin pengguna.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section" id="cta">
+        <div class="cta-glow"></div>
+        <div class="container">
+            <div class="cta-content">
+                <h2 class="cta-title">Siap Mentransformasi<br>Proses Kepabeanan Anda?</h2>
+                <p class="cta-desc">Bergabung dengan perusahaan PPJK yang sudah menggunakan InCustoms AI untuk otomasi dokumen kepabeanan. Terintegrasi langsung dengan CEISA 4.0.</p>
+                <div class="cta-actions">
+                    <a href="login.html#register" class="btn-primary btn-lg" id="cta-register">
+                        <span>Mulai Sekarang — Gratis</span>
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M4 10H16M16 10L11 5M16 10L11 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </a>
+                    <a href="#contact" class="btn-ghost" id="cta-contact">Hubungi Tim Sales</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer" id="contact">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="#" class="nav-logo">
+                        <div class="logo-icon">
+                            <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                                <rect width="32" height="32" rx="8" fill="url(#logo-gradient-footer)"/>
+                                <path d="M8 16L14 10L20 16L14 22L8 16Z" fill="white" opacity="0.9"/>
+                                <path d="M14 16L20 10L26 16L20 22L14 16Z" fill="white" opacity="0.6"/>
+                                <defs>
+                                    <linearGradient id="logo-gradient-footer" x1="0" y1="0" x2="32" y2="32">
+                                        <stop stop-color="#00d4ff"/>
+                                        <stop offset="1" stop-color="#0066ff"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </div>
+                        <span class="logo-text">InCustoms<span class="logo-ai">AI</span></span>
+                    </a>
+                    <p class="footer-desc">Solusi cerdas berbasis AI untuk otomasi dokumen kepabeanan Indonesia. Terintegrasi langsung dengan CEISA 4.0.</p>
+                    <div class="footer-socials">
+                        <a href="#" class="social-link" id="social-linkedin" aria-label="LinkedIn">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+                        </a>
+                        <a href="#" class="social-link" id="social-twitter" aria-label="Twitter">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                        </a>
+                        <a href="#" class="social-link" id="social-instagram" aria-label="Instagram">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+                        </a>
+                    </div>
+                </div>
+                <div class="footer-links-group">
+                    <h4>Produk</h4>
+                    <a href="#features">Otomasi Dokumen</a>
+                    <a href="#features">Integrasi CEISA 4.0</a>
+                    <a href="#features">HS Code Classifier</a>
+                    <a href="#features">Kepatuhan Regulasi</a>
+                    <a href="#features">Dashboard</a>
+                </div>
+                <div class="footer-links-group">
+                    <h4>Tentang</h4>
+                    <a href="#">Tentang Kami</a>
+                    <a href="#">FAQ</a>
+                    <a href="#">Blog</a>
+                    <a href="#">Pusat Bantuan</a>
+                </div>
+                <div class="footer-links-group">
+                    <h4>Dukungan</h4>
+                    <a href="#">Pusat Bantuan</a>
+                    <a href="#">Dokumentasi API</a>
+                    <a href="#">Status Sistem</a>
+                    <a href="#">Hubungi Kami</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 InCustoms AI — PT. INTI. All rights reserved.</p>
+                <div class="footer-legal">
+                    <a href="#">Kebijakan Privasi</a>
+                    <a href="#">Syarat & Ketentuan</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div class="modal-overlay" id="login-modal">
+        <div class="modal-card">
+            <button class="modal-close" id="modal-close" aria-label="Close modal">&times;</button>
+            <div class="modal-header">
+                <div class="modal-logo">
+                    <svg width="40" height="40" viewBox="0 0 32 32" fill="none">
+                        <rect width="32" height="32" rx="8" fill="url(#modal-logo-grad)"/>
+                        <path d="M8 16L14 10L20 16L14 22L8 16Z" fill="white" opacity="0.9"/>
+                        <path d="M14 16L20 10L26 16L20 22L14 16Z" fill="white" opacity="0.6"/>
+                        <defs>
+                            <linearGradient id="modal-logo-grad" x1="0" y1="0" x2="32" y2="32">
+                                <stop stop-color="#00d4ff"/>
+                                <stop offset="1" stop-color="#0066ff"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <h3>Masuk ke InCustoms AI</h3>
+                <p>Selamat datang kembali! Silakan masuk untuk melanjutkan.</p>
+            </div>
+            <form class="modal-form" id="login-form">
+                <div class="form-group">
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" placeholder="nama@perusahaan.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" placeholder="••••••••" required>
+                </div>
+                <div class="form-row">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="remember-me"> Ingat saya
+                    </label>
+                    <a href="#" class="form-link">Lupa password?</a>
+                </div>
+                <button type="submit" class="btn-primary btn-full" id="btn-login-submit">Masuk</button>
+            </form>
+            <div class="modal-divider"><span>atau</span></div>
+            <button class="btn-social" id="btn-google-login">
+                <svg width="20" height="20" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+                Masuk dengan Google
+            </button>
+            <p class="modal-footer-text">Belum punya akun? <a href="#register">Daftar gratis</a></p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

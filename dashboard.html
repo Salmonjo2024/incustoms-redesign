@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — InCustoms AI | CEISA 4.0</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+        :root{
+            --primary:#00d4ff;--primary-dark:#0066ff;--primary-glow:rgba(0,212,255,0.12);
+            --bg-deep:#060b18;--bg-primary:#0a1628;--bg-secondary:#0f1d32;
+            --bg-card:rgba(15,29,50,0.6);--bg-glass:rgba(255,255,255,0.03);
+            --text-primary:#f0f4f8;--text-secondary:#94a3b8;--text-muted:#64748b;
+            --border-subtle:rgba(255,255,255,0.06);--border-glass:rgba(255,255,255,0.1);
+            --success:#10b981;--warning:#f59e0b;--error:#ef4444;--accent:#7c3aed;
+            --sidebar-width:260px;--topbar-height:64px;
+        }
+        html{font-size:15px;-webkit-font-smoothing:antialiased}
+        body{font-family:'Inter',sans-serif;background:var(--bg-deep);color:var(--text-primary);line-height:1.5;overflow-x:hidden}
+        a{color:inherit;text-decoration:none}
+        button{cursor:pointer;border:none;background:none;font-family:inherit;color:inherit}
+        ul{list-style:none}
+        input{font-family:inherit}
+
+        /* === LAYOUT === */
+        .app{display:flex;min-height:100vh}
+
+        /* === SIDEBAR === */
+        .sidebar{
+            width:var(--sidebar-width);background:var(--bg-primary);border-right:1px solid var(--border-subtle);
+            display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;z-index:100;
+            transition:width 0.3s cubic-bezier(0.4,0,0.2,1),transform 0.3s;
+        }
+        .sidebar.collapsed{width:72px}
+        .sidebar.collapsed .nav-text,.sidebar.collapsed .sidebar-section-title,.sidebar.collapsed .user-info,.sidebar.collapsed .logo-text{display:none}
+        .sidebar.collapsed .sidebar-logo{justify-content:center;padding:16px 0}
+        .sidebar.collapsed .nav-item{justify-content:center;padding:10px 0}
+        .sidebar.collapsed .nav-icon{margin:0}
+        .sidebar.collapsed .user-section{justify-content:center;padding:12px 0}
+
+        .sidebar-logo{
+            display:flex;align-items:center;gap:10px;padding:20px 20px 20px 22px;
+            border-bottom:1px solid var(--border-subtle);min-height:65px;
+        }
+        .logo-text{font-size:1.15rem;font-weight:700;white-space:nowrap}
+        .logo-ai{background:linear-gradient(135deg,var(--primary),var(--primary-dark));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+        .sidebar-nav{flex:1;padding:16px 12px;overflow-y:auto}
+        .sidebar-section-title{font-size:0.65rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;padding:12px 10px 6px;white-space:nowrap}
+        .nav-item{
+            display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:8px;
+            font-size:0.85rem;font-weight:500;color:var(--text-muted);cursor:pointer;
+            transition:all 0.2s;margin-bottom:2px;white-space:nowrap;
+        }
+        .nav-item:hover{color:var(--text-primary);background:var(--bg-glass)}
+        .nav-item.active{color:var(--primary);background:var(--primary-glow);font-weight:600}
+        .nav-icon{font-size:1.1rem;width:22px;text-align:center;flex-shrink:0}
+        .nav-badge{margin-left:auto;padding:2px 7px;border-radius:10px;font-size:0.65rem;font-weight:700;background:var(--error);color:white}
+
+        .user-section{
+            display:flex;align-items:center;gap:10px;padding:16px 20px;
+            border-top:1px solid var(--border-subtle);
+        }
+        .user-avatar{
+            width:36px;height:36px;border-radius:50%;flex-shrink:0;
+            background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+            display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:700;
+        }
+        .user-info{overflow:hidden}
+        .user-name{display:block;font-size:0.8rem;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .user-role{display:block;font-size:0.7rem;color:var(--text-muted)}
+
+        /* Collapse Toggle */
+        .collapse-btn{
+            position:absolute;top:20px;right:-14px;width:28px;height:28px;border-radius:50%;
+            background:var(--bg-secondary);border:1px solid var(--border-glass);
+            display:flex;align-items:center;justify-content:center;font-size:0.7rem;
+            color:var(--text-muted);transition:all 0.2s;z-index:101;
+        }
+        .collapse-btn:hover{background:var(--primary-glow);color:var(--primary);border-color:var(--primary)}
+
+        /* === MAIN AREA === */
+        .main-area{flex:1;margin-left:var(--sidebar-width);transition:margin-left 0.3s}
+        .sidebar.collapsed ~ .main-area,.app.sidebar-collapsed .main-area{margin-left:72px}
+
+        /* === TOPBAR === */
+        .topbar{
+            height:var(--topbar-height);display:flex;align-items:center;justify-content:space-between;
+            padding:0 28px;border-bottom:1px solid var(--border-subtle);background:rgba(6,11,24,0.8);
+            backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);position:sticky;top:0;z-index:50;
+        }
+        .topbar-left{display:flex;align-items:center;gap:16px}
+        .mobile-toggle{display:none;padding:8px;border-radius:6px;color:var(--text-muted)}
+        .mobile-toggle:hover{background:var(--bg-glass);color:var(--text-primary)}
+        .search-bar{
+            display:flex;align-items:center;gap:8px;padding:8px 14px;
+            background:var(--bg-glass);border:1px solid var(--border-subtle);border-radius:8px;
+            min-width:280px;cursor:pointer;transition:border-color 0.2s;
+        }
+        .search-bar:hover{border-color:var(--border-glass)}
+        .search-bar svg{color:var(--text-muted);flex-shrink:0}
+        .search-bar span{font-size:0.8rem;color:var(--text-muted);flex:1}
+        .search-kbd{font-size:0.65rem;padding:2px 6px;background:var(--border-subtle);border-radius:4px;color:var(--text-muted);font-family:'JetBrains Mono',monospace}
+
+        .topbar-right{display:flex;align-items:center;gap:12px}
+        .topbar-btn{
+            position:relative;width:38px;height:38px;border-radius:8px;
+            display:flex;align-items:center;justify-content:center;
+            color:var(--text-muted);transition:all 0.2s;
+        }
+        .topbar-btn:hover{background:var(--bg-glass);color:var(--text-primary)}
+        .notif-badge{
+            position:absolute;top:6px;right:6px;width:16px;height:16px;border-radius:50%;
+            background:var(--error);font-size:0.55rem;font-weight:700;color:white;
+            display:flex;align-items:center;justify-content:center;
+        }
+
+        /* Notification dropdown */
+        .notif-dropdown{
+            position:absolute;top:48px;right:0;width:340px;background:var(--bg-secondary);
+            border:1px solid var(--border-glass);border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,0.4);
+            display:none;z-index:200;overflow:hidden;
+        }
+        .notif-dropdown.open{display:block;animation:fadeSlide 0.2s ease}
+        @keyframes fadeSlide{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+        .notif-header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--border-subtle)}
+        .notif-header h4{font-size:0.85rem;font-weight:600}
+        .notif-header button{font-size:0.75rem;color:var(--primary)}
+        .notif-item{display:flex;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border-subtle);transition:background 0.15s;cursor:pointer}
+        .notif-item:hover{background:var(--bg-glass)}
+        .notif-item:last-child{border-bottom:none}
+        .notif-dot{width:8px;height:8px;border-radius:50%;background:var(--primary);flex-shrink:0;margin-top:6px}
+        .notif-dot.read{background:var(--border-subtle)}
+        .notif-text{font-size:0.8rem;color:var(--text-secondary);line-height:1.5}
+        .notif-text strong{color:var(--text-primary)}
+        .notif-time{font-size:0.7rem;color:var(--text-muted);margin-top:2px}
+
+        /* === CONTENT === */
+        .content{padding:28px}
+
+        /* Welcome */
+        .welcome-bar{
+            display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;
+        }
+        .welcome-bar h1{font-size:1.6rem;font-weight:700;letter-spacing:-0.02em}
+        .welcome-bar h1 span{font-weight:400;color:var(--text-secondary);font-size:1rem;display:block;margin-top:2px}
+        .welcome-actions{display:flex;gap:10px}
+        .btn-action{
+            display:flex;align-items:center;gap:6px;padding:9px 16px;border-radius:8px;
+            font-size:0.8rem;font-weight:600;transition:all 0.2s;
+        }
+        .btn-action.primary{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:white}
+        .btn-action.primary:hover{box-shadow:0 4px 16px rgba(0,212,255,0.3);transform:translateY(-1px)}
+        .btn-action.secondary{background:var(--bg-glass);border:1px solid var(--border-subtle);color:var(--text-secondary)}
+        .btn-action.secondary:hover{border-color:var(--border-glass);color:var(--text-primary)}
+
+        /* Stat Cards */
+        .stat-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}
+        .stat-card{
+            padding:20px;background:var(--bg-card);border:1px solid var(--border-subtle);
+            border-radius:12px;transition:all 0.3s;position:relative;overflow:hidden;
+        }
+        .stat-card::after{
+            content:'';position:absolute;top:0;left:0;right:0;height:3px;
+            background:linear-gradient(90deg,var(--primary),var(--primary-dark));opacity:0;transition:opacity 0.3s;
+        }
+        .stat-card:hover{border-color:rgba(0,212,255,0.2);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.2)}
+        .stat-card:hover::after{opacity:1}
+        .stat-card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+        .stat-card-icon{
+            width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;
+        }
+        .stat-card-icon.blue{background:rgba(0,212,255,0.1);color:var(--primary)}
+        .stat-card-icon.green{background:rgba(16,185,129,0.1);color:var(--success)}
+        .stat-card-icon.purple{background:rgba(124,58,237,0.1);color:var(--accent)}
+        .stat-card-icon.orange{background:rgba(245,158,11,0.1);color:var(--warning)}
+        .stat-trend{font-size:0.7rem;font-weight:600;padding:3px 8px;border-radius:6px}
+        .stat-trend.up{background:rgba(16,185,129,0.1);color:var(--success)}
+        .stat-trend.down{background:rgba(239,68,68,0.1);color:var(--error)}
+        .stat-value{font-size:1.8rem;font-weight:800;letter-spacing:-0.02em;margin-bottom:2px}
+        .stat-label{font-size:0.75rem;color:var(--text-muted)}
+
+        /* Grid Layout */
+        .dashboard-grid{display:grid;grid-template-columns:1fr 360px;gap:20px}
+
+        /* Chart Card */
+        .card{
+            background:var(--bg-card);border:1px solid var(--border-subtle);
+            border-radius:12px;padding:20px;margin-bottom:20px;
+        }
+        .card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+        .card-title{font-size:0.95rem;font-weight:600}
+        .card-tabs{display:flex;gap:4px;padding:3px;background:var(--bg-glass);border-radius:6px}
+        .card-tab{padding:5px 12px;border-radius:5px;font-size:0.7rem;font-weight:600;color:var(--text-muted);cursor:pointer;transition:all 0.2s}
+        .card-tab.active{background:var(--primary-glow);color:var(--primary)}
+        .card-tab:hover{color:var(--text-primary)}
+
+        .chart-container{display:flex;align-items:flex-end;gap:8px;height:180px;padding-top:10px}
+        .chart-bar-group{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px}
+        .chart-bar{
+            width:100%;border-radius:4px 4px 0 0;
+            background:linear-gradient(to top,rgba(0,212,255,0.3),rgba(0,212,255,0.08));
+            transition:all 0.4s;min-height:8px;position:relative;
+        }
+        .chart-bar:hover{background:linear-gradient(to top,var(--primary),rgba(0,102,255,0.6))}
+        .chart-bar-label{font-size:0.6rem;color:var(--text-muted)}
+
+        /* Table */
+        .table-wrapper{overflow-x:auto}
+        table{width:100%;border-collapse:collapse;font-size:0.8rem}
+        thead th{
+            text-align:left;padding:10px 12px;font-size:0.7rem;font-weight:600;
+            color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;
+            border-bottom:1px solid var(--border-subtle);
+        }
+        tbody tr{border-bottom:1px solid var(--border-subtle);transition:background 0.15s}
+        tbody tr:hover{background:var(--bg-glass)}
+        tbody tr:last-child{border-bottom:none}
+        td{padding:12px;color:var(--text-secondary);vertical-align:middle}
+        .doc-name{color:var(--text-primary);font-weight:500}
+        .badge{
+            display:inline-flex;padding:3px 10px;border-radius:6px;font-size:0.68rem;font-weight:600;
+        }
+        .badge.approved{background:rgba(16,185,129,0.1);color:var(--success)}
+        .badge.pending{background:rgba(245,158,11,0.1);color:var(--warning)}
+        .badge.rejected{background:rgba(239,68,68,0.1);color:var(--error)}
+        .badge.processing{background:var(--primary-glow);color:var(--primary)}
+        .hs-code{font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:var(--primary)}
+        .table-actions{display:flex;gap:6px}
+        .table-btn{
+            padding:4px 10px;border-radius:5px;font-size:0.68rem;font-weight:500;
+            background:var(--bg-glass);border:1px solid var(--border-subtle);
+            color:var(--text-muted);transition:all 0.15s;
+        }
+        .table-btn:hover{border-color:var(--primary);color:var(--primary)}
+
+        /* Side panels */
+        .side-panels{display:flex;flex-direction:column;gap:20px}
+
+        /* AI Insights */
+        .insight-item{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--border-subtle)}
+        .insight-item:last-child{border-bottom:none}
+        .insight-icon{
+            width:32px;height:32px;border-radius:8px;flex-shrink:0;
+            display:flex;align-items:center;justify-content:center;font-size:0.9rem;
+        }
+        .insight-icon.blue{background:var(--primary-glow)}
+        .insight-icon.green{background:rgba(16,185,129,0.1)}
+        .insight-icon.orange{background:rgba(245,158,11,0.1)}
+        .insight-text{font-size:0.8rem;color:var(--text-secondary);line-height:1.5}
+        .insight-text strong{color:var(--text-primary)}
+
+        /* Quick actions */
+        .quick-action{
+            display:flex;align-items:center;gap:10px;padding:10px 12px;
+            border-radius:8px;transition:all 0.2s;cursor:pointer;border:1px solid var(--border-subtle);margin-bottom:8px;
+        }
+        .quick-action:hover{border-color:rgba(0,212,255,0.2);background:var(--bg-glass);transform:translateX(4px)}
+        .quick-action:last-child{margin-bottom:0}
+        .qa-icon{font-size:1.1rem}
+        .qa-text{font-size:0.8rem;font-weight:500}
+
+        /* Timeline */
+        .timeline-item{display:flex;gap:12px;padding:10px 0;position:relative}
+        .timeline-item::before{
+            content:'';position:absolute;left:5px;top:28px;bottom:-10px;width:1px;background:var(--border-subtle);
+        }
+        .timeline-item:last-child::before{display:none}
+        .timeline-dot{width:10px;height:10px;border-radius:50%;background:var(--primary);flex-shrink:0;margin-top:4px}
+        .timeline-content{flex:1}
+        .timeline-content p{font-size:0.78rem;color:var(--text-secondary);line-height:1.4}
+        .timeline-content p strong{color:var(--text-primary)}
+        .timeline-time{font-size:0.65rem;color:var(--text-muted);margin-top:2px}
+
+        /* Search Modal */
+        .search-modal{
+            position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(8px);
+            display:flex;align-items:flex-start;justify-content:center;padding-top:15vh;
+            z-index:1000;opacity:0;pointer-events:none;transition:opacity 0.2s;
+        }
+        .search-modal.open{opacity:1;pointer-events:all}
+        .search-modal-box{
+            width:90%;max-width:560px;background:var(--bg-secondary);border:1px solid var(--border-glass);
+            border-radius:16px;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,0.5);
+            transform:translateY(-10px) scale(0.98);transition:transform 0.2s;
+        }
+        .search-modal.open .search-modal-box{transform:translateY(0) scale(1)}
+        .search-input-wrapper{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--border-subtle)}
+        .search-input-wrapper svg{color:var(--text-muted);flex-shrink:0}
+        .search-input{
+            flex:1;background:none;border:none;color:var(--text-primary);font-size:1rem;outline:none;
+        }
+        .search-input::placeholder{color:var(--text-muted)}
+        .search-results{padding:8px}
+        .search-result-item{
+            display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:8px;
+            font-size:0.85rem;color:var(--text-secondary);cursor:pointer;transition:background 0.15s;
+        }
+        .search-result-item:hover{background:var(--bg-glass);color:var(--text-primary)}
+        .search-result-item .sr-icon{width:20px;text-align:center;opacity:0.6}
+        .search-hint{padding:12px 16px;font-size:0.7rem;color:var(--text-muted);border-top:1px solid var(--border-subtle);text-align:center}
+
+        /* === RESPONSIVE === */
+        @media(max-width:1200px){.dashboard-grid{grid-template-columns:1fr}.side-panels{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}}
+        @media(max-width:900px){
+            .stat-cards{grid-template-columns:repeat(2,1fr)}
+            .side-panels{grid-template-columns:1fr}
+            .sidebar{transform:translateX(-100%)}
+            .sidebar.mobile-open{transform:translateX(0)}
+            .main-area{margin-left:0!important}
+            .mobile-toggle{display:flex}
+            .search-bar{min-width:auto;flex:1}
+        }
+        @media(max-width:600px){
+            .stat-cards{grid-template-columns:1fr}
+            .welcome-bar{flex-direction:column;align-items:flex-start;gap:12px}
+            .content{padding:16px}
+            .topbar{padding:0 16px}
+        }
+        /* Page switching */
+        .page-content{display:none;animation:pageFadeIn 0.3s ease}
+        .page-content.active{display:block}
+        @keyframes pageFadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    </style>
+</head>
+<body>
+<div class="app" id="app">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <button class="collapse-btn" id="collapse-btn" title="Toggle sidebar">◀</button>
+        <div class="sidebar-logo">
+            <svg width="28" height="28" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="url(#dlg)"/><path d="M8 16L14 10L20 16L14 22L8 16Z" fill="#fff" opacity="0.9"/><path d="M14 16L20 10L26 16L20 22L14 16Z" fill="#fff" opacity="0.6"/><defs><linearGradient id="dlg" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#00d4ff"/><stop offset="1" stop-color="#0066ff"/></linearGradient></defs></svg>
+            <span class="logo-text">InCustoms<span class="logo-ai">AI</span></span>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="sidebar-section-title">Menu Utama</div>
+            <div class="nav-item active" data-page="dashboard"><span class="nav-icon">📊</span><span class="nav-text">Dashboard</span></div>
+            <div class="nav-item" data-page="pib"><span class="nav-icon">📥</span><span class="nav-text">Dokumen PIB</span><span class="nav-badge">5</span></div>
+            <div class="nav-item" data-page="peb"><span class="nav-icon">📤</span><span class="nav-text">Dokumen PEB</span></div>
+            <a href="hs-classifier.html" class="nav-item"><span class="nav-icon">🔍</span><span class="nav-text">HS Code Classifier</span></a>
+            <div class="nav-item"><span class="nav-icon">🔗</span><span class="nav-text">CEISA 4.0</span></div>
+            <div class="nav-item" data-page="compliance"><span class="nav-icon">🛡️</span><span class="nav-text">Compliance</span></div>
+            <div class="sidebar-section-title">Monitoring</div>
+            <div class="nav-item" data-page="laporan"><span class="nav-icon">📊</span><span class="nav-text">Laporan</span></div>
+            <div class="sidebar-section-title">Sistem</div>
+            <div class="nav-item"><span class="nav-icon">⚙️</span><span class="nav-text">Pengaturan</span></div>
+            <a href="index.html" class="nav-item"><span class="nav-icon">🏠</span><span class="nav-text">Beranda</span></a>
+        </nav>
+        <div class="user-section">
+            <div class="user-avatar">AS</div>
+            <div class="user-info">
+                <span class="user-name">Admin PPJK</span>
+                <span class="user-role">Super Admin</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN AREA -->
+    <div class="main-area">
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="mobile-toggle" id="mobile-toggle" aria-label="Menu">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+                </button>
+                <div class="search-bar" id="search-trigger" title="Tekan Ctrl+K">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                    <span>Cari dokumen, HS code...</span>
+                    <span class="search-kbd">Ctrl+K</span>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <div style="position:relative">
+                    <button class="topbar-btn" id="notif-btn" aria-label="Notifications">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                        <span class="notif-badge">3</span>
+                    </button>
+                    <div class="notif-dropdown" id="notif-dropdown">
+                        <div class="notif-header"><h4>Notifikasi</h4><button id="mark-all-read">Tandai semua dibaca</button></div>
+                        <div class="notif-item"><div class="notif-dot"></div><div><div class="notif-text"><strong>PIB-2026-001247</strong> telah disetujui oleh Bea Cukai.</div><div class="notif-time">5 menit lalu</div></div></div>
+                        <div class="notif-item"><div class="notif-dot"></div><div><div class="notif-text">Perubahan tarif BM untuk HS <strong>8471.30.10</strong> efektif 1 Juni 2026.</div><div class="notif-time">1 jam lalu</div></div></div>
+                        <div class="notif-item"><div class="notif-dot read"></div><div><div class="notif-text"><strong>PT. Maju Logistik</strong> mengupload 3 dokumen baru.</div><div class="notif-time">3 jam lalu</div></div></div>
+                    </div>
+                </div>
+                <button class="topbar-btn" aria-label="Settings">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+                </button>
+                <div class="user-avatar" style="width:34px;height:34px;font-size:0.7rem;cursor:pointer" onclick="location.href='login.html'">AS</div>
+            </div>
+        </header>
+
+        <!-- CONTENT -->
+        <main class="content">
+
+            <!-- ===== PAGE: DASHBOARD ===== -->
+            <div id="page-dashboard" class="page-content active">
+            <!-- Welcome -->
+            <div class="welcome-bar">
+                <h1>Selamat Datang, Admin 👋<span id="today-date"></span></h1>
+                <div class="welcome-actions">
+                    <button class="btn-action secondary" onclick="location.href='hs-classifier.html'">🔍 Cek HS Code</button>
+                    <button class="btn-action primary" id="btn-upload">📤 Upload Dokumen</button>
+                </div>
+            </div>
+
+            <!-- Stat Cards -->
+            <div class="stat-cards">
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div class="stat-card-icon blue">📄</div>
+                        <span class="stat-trend up">↑ 12.5%</span>
+                    </div>
+                    <div class="stat-value">1,247</div>
+                    <div class="stat-label">Total Dokumen</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div class="stat-card-icon green">📥</div>
+                        <span class="stat-trend up">↑ 8.3%</span>
+                    </div>
+                    <div class="stat-value">856</div>
+                    <div class="stat-label">Dokumen PIB</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div class="stat-card-icon purple">✅</div>
+                        <span class="stat-trend up">↑ 2.1%</span>
+                    </div>
+                    <div class="stat-value">98.5%</div>
+                    <div class="stat-label">Compliance Rate</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div class="stat-card-icon orange">⏳</div>
+                        <span class="stat-trend down">↓ 15.2%</span>
+                    </div>
+                    <div class="stat-value">23</div>
+                    <div class="stat-label">Menunggu CEISA</div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="main-column">
+                    <!-- Chart -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Aktivitas Kepabeanan</h3>
+                            <div class="card-tabs">
+                                <button class="card-tab active">7 Hari</button>
+                                <button class="card-tab">30 Hari</button>
+                                <button class="card-tab">90 Hari</button>
+                            </div>
+                        </div>
+                        <div class="chart-container" id="chart">
+                            <div class="chart-bar-group"><div class="chart-bar" style="height:45%"></div><span class="chart-bar-label">Sen</span></div>
+                            <div class="chart-bar-group"><div class="chart-bar" style="height:72%"></div><span class="chart-bar-label">Sel</span></div>
+                            <div class="chart-bar-group"><div class="chart-bar" style="height:58%"></div><span class="chart-bar-label">Rab</span></div>
+                            <div class="chart-bar-group"><div class="chart-bar" style="height:85%"></div><span class="chart-bar-label">Kam</span></div>
+                            <div class="chart-bar-group"><div class="chart-bar" style="height:63%"></div><span class="chart-bar-label">Jum</span></div>
+                            <div class="chart-bar-group"><div class="chart-bar" style="height:40%"></div><span class="chart-bar-label">Sab</span></div>
+                            <div class="chart-bar-group"><div class="chart-bar" style="height:92%"></div><span class="chart-bar-label">Min</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Documents Table -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Dokumen Terbaru</h3>
+                            <button class="btn-action secondary" style="padding:6px 12px;font-size:0.7rem">Lihat Semua →</button>
+                        </div>
+                        <div class="table-wrapper">
+                            <table>
+                                <thead><tr><th>No</th><th>Dokumen</th><th>Tipe</th><th>HS Code</th><th>Status</th><th>Tanggal</th><th>Aksi</th></tr></thead>
+                                <tbody>
+                                    <tr><td>1</td><td class="doc-name">PIB-2026-001247</td><td>PIB</td><td class="hs-code">8471.30.10</td><td><span class="badge approved">Approved</span></td><td>26 Mei 2026</td><td class="table-actions"><button class="table-btn">View</button><button class="table-btn">Edit</button></td></tr>
+                                    <tr><td>2</td><td class="doc-name">PEB-2026-000891</td><td>PEB</td><td class="hs-code">1801.00.00</td><td><span class="badge approved">Approved</span></td><td>26 Mei 2026</td><td class="table-actions"><button class="table-btn">View</button><button class="table-btn">Edit</button></td></tr>
+                                    <tr><td>3</td><td class="doc-name">PIB-2026-001246</td><td>PIB</td><td class="hs-code">6109.10.00</td><td><span class="badge pending">Pending</span></td><td>25 Mei 2026</td><td class="table-actions"><button class="table-btn">View</button><button class="table-btn">Edit</button></td></tr>
+                                    <tr><td>4</td><td class="doc-name">MNF-2026-000445</td><td>Manifest</td><td class="hs-code">—</td><td><span class="badge processing">Processing</span></td><td>25 Mei 2026</td><td class="table-actions"><button class="table-btn">View</button><button class="table-btn">Edit</button></td></tr>
+                                    <tr><td>5</td><td class="doc-name">PIB-2026-001245</td><td>PIB</td><td class="hs-code">8703.23.60</td><td><span class="badge approved">Approved</span></td><td>25 Mei 2026</td><td class="table-actions"><button class="table-btn">View</button><button class="table-btn">Edit</button></td></tr>
+                                    <tr><td>6</td><td class="doc-name">RKSP-2026-000334</td><td>RKSP</td><td class="hs-code">—</td><td><span class="badge approved">Approved</span></td><td>24 Mei 2026</td><td class="table-actions"><button class="table-btn">View</button><button class="table-btn">Edit</button></td></tr>
+                                    <tr><td>7</td><td class="doc-name">PEB-2026-000890</td><td>PEB</td><td class="hs-code">0901.11.00</td><td><span class="badge rejected">Rejected</span></td><td>24 Mei 2026</td><td class="table-actions"><button class="table-btn">View</button><button class="table-btn">Edit</button></td></tr>
+                                    <tr><td>8</td><td class="doc-name">PIB-2026-001244</td><td>PIB</td><td class="hs-code">8517.12.00</td><td><span class="badge approved">Approved</span></td><td>24 Mei 2026</td><td class="table-actions"><button class="table-btn">View</button><button class="table-btn">Edit</button></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Side Panels -->
+                <div class="side-panels">
+                    <!-- AI Insights -->
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">🤖 AI Insights</h3></div>
+                        <div class="insight-item">
+                            <div class="insight-icon blue">💡</div>
+                            <p class="insight-text"><strong>Optimasi Tarif CEISA:</strong> Ditemukan 3 dokumen PIB yang bisa menggunakan skema FTA RCEP untuk penghematan bea masuk hingga 15%.</p>
+                        </div>
+                        <div class="insight-item">
+                            <div class="insight-icon orange">⚠️</div>
+                            <p class="insight-text"><strong>Perubahan Regulasi Lartas:</strong> PMK terbaru mengubah ketentuan lartas untuk HS Code 8471.xx. Update klasifikasi dokumen terkait.</p>
+                        </div>
+                        <div class="insight-item">
+                            <div class="insight-icon green">📊</div>
+                            <p class="insight-text"><strong>Tren Dokumen:</strong> Volume dokumen PIB meningkat 23% dibanding bulan lalu. Pertimbangkan penambahan kapasitas pemrosesan.</p>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">⚡ Aksi Cepat</h3></div>
+                        <div class="quick-action" onclick="location.href='#'"><span class="qa-icon">📤</span><span class="qa-text">Upload Dokumen Baru</span></div>
+                        <div class="quick-action" onclick="location.href='hs-classifier.html'"><span class="qa-icon">🔍</span><span class="qa-text">Klasifikasi HS Code</span></div>
+                        <div class="quick-action"><span class="qa-icon">🧮</span><span class="qa-text">Hitung Tarif Bea Masuk</span></div>
+                        <div class="quick-action"><span class="qa-icon">🛡️</span><span class="qa-text">Cek Compliance</span></div>
+                    </div>
+
+                    <!-- Activity Timeline -->
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">🕐 Aktivitas Terbaru</h3></div>
+                        <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><p><strong>Admin</strong> menyetujui PIB-2026-001247</p><div class="timeline-time">5 menit lalu</div></div></div>
+                        <div class="timeline-item"><div class="timeline-dot" style="background:var(--success)"></div><div class="timeline-content"><p>AI mengklasifikasi <strong>HS 8471.30.10</strong> untuk laptop</p><div class="timeline-time">15 menit lalu</div></div></div>
+                        <div class="timeline-item"><div class="timeline-dot" style="background:var(--warning)"></div><div class="timeline-content"><p><strong>PT. Maju Logistik</strong> upload invoice baru</p><div class="timeline-time">1 jam lalu</div></div></div>
+                        <div class="timeline-item"><div class="timeline-dot" style="background:var(--accent)"></div><div class="timeline-content"><p>Compliance check selesai untuk <strong>PEB-2026-000892</strong></p><div class="timeline-time">2 jam lalu</div></div></div>
+                        <div class="timeline-item"><div class="timeline-dot" style="background:var(--error)"></div><div class="timeline-content"><p>Dokumen <strong>INV-GS-20260522</strong> ditolak — HS Code tidak sesuai</p><div class="timeline-time">3 jam lalu</div></div></div>
+                    </div>
+                </div>
+            </div>
+            </div><!-- /page-dashboard -->
+
+            <!-- ===== PAGE: DOKUMEN PIB ===== -->
+            <div id="page-pib" class="page-content" style="display:none">
+                <div class="welcome-bar">
+                    <h1>📥 Dokumen PIB<span>Pemberitahuan Impor Barang</span></h1>
+                    <div class="welcome-actions">
+                        <button class="btn-action secondary btn-export-pib">📊 Export CSV</button>
+                        <button class="btn-action primary btn-new-pib">+ Buat PIB Baru</button>
+                    </div>
+                </div>
+                <div class="stat-cards">
+                    <div class="stat-card"><div class="stat-card-header"><div class="stat-card-icon blue">📥</div><span class="stat-trend up">↑ 8.3%</span></div><div class="stat-value">856</div><div class="stat-label">Total PIB</div></div>
+                    <div class="stat-card"><div class="stat-card-header"><div class="stat-card-icon green">✅</div></div><div class="stat-value">820</div><div class="stat-label">Approved</div></div>
+                    <div class="stat-card"><div class="stat-card-header"><div class="stat-card-icon orange">⏳</div></div><div class="stat-value">23</div><div class="stat-label">Pending</div></div>
+                    <div class="stat-card"><div class="stat-card-header"><div class="stat-card-icon" style="background:rgba(239,68,68,0.1);color:var(--error)">❌</div></div><div class="stat-value">13</div><div class="stat-label">Rejected</div></div>
+                </div>
+                <!-- Filter Bar -->
+                <div class="card" style="margin-bottom:20px">
+                    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+                        <input type="text" id="pib-search" placeholder="🔍 Cari nomor PIB, perusahaan, HS Code..." style="flex:1;min-width:240px;padding:10px 14px;background:var(--bg-glass);border:1px solid var(--border-subtle);border-radius:8px;color:var(--text-primary);font-family:inherit;font-size:0.82rem;outline:none" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='var(--border-subtle)'">
+                        <select id="pib-status-filter" style="padding:10px 14px;background:var(--bg-glass);border:1px solid var(--border-subtle);border-radius:8px;color:var(--text-primary);font-family:inherit;font-size:0.82rem;outline:none;appearance:auto;min-width:140px">
+                            <option value="all">Semua Status</option>
+                            <option value="approved">Approved</option>
+                            <option value="pending">Pending</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                        <button class="btn-action secondary" style="padding:10px 16px;font-size:0.8rem" id="pib-filter-btn">🔎 Filter</button>
+                    </div>
+                </div>
+                <!-- PIB Table -->
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">Daftar Dokumen PIB</h3><span style="font-size:0.75rem;color:var(--text-muted)" id="pib-count">Menampilkan 12 dari 856 dokumen</span></div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th>No</th><th>No. Dokumen</th><th>Perusahaan</th><th>HS Code</th><th>Deskripsi</th><th>Nilai</th><th>BM</th><th>Status</th><th>Tanggal</th><th>Aksi</th></tr></thead>
+                            <tbody id="pib-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div><!-- /page-pib -->
+
+            <!-- ===== PAGE: DOKUMEN PEB ===== -->
+            <div id="page-peb" class="page-content" style="display:none">
+                <div class="welcome-bar">
+                    <h1>📤 Dokumen PEB<span>Pemberitahuan Ekspor Barang</span></h1>
+                    <div class="welcome-actions">
+                        <button class="btn-action secondary btn-export-peb">📊 Export CSV</button>
+                        <button class="btn-action primary btn-new-peb">+ Buat PEB Baru</button>
+                    </div>
+                </div>
+                <div class="stat-cards">
+                    <div class="stat-card"><div class="stat-card-header"><div class="stat-card-icon" style="background:rgba(124,58,237,0.1);color:var(--accent)">📤</div><span class="stat-trend up">↑ 5.7%</span></div><div class="stat-value">391</div><div class="stat-label">Total PEB</div></div>
+                    <div class="stat-card"><div class="stat-card-header"><div class="stat-card-icon green">✅</div></div><div class="stat-value">372</div><div class="stat-label">Approved</div></div>
+                    <div class="stat-card"><div class="stat-card-header"><div class="stat-card-icon orange">⏳</div></div><div class="stat-value">11</div><div class="stat-label">Pending</div></div>
+                    <div class="stat-card"><div class="stat-card-header"><div class="stat-card-icon" style="background:rgba(239,68,68,0.1);color:var(--error)">❌</div></div><div class="stat-value">8</div><div class="stat-label">Rejected</div></div>
+                </div>
+                <!-- Filter Bar -->
+                <div class="card" style="margin-bottom:20px">
+                    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+                        <input type="text" id="peb-search" placeholder="🔍 Cari nomor PEB, perusahaan, HS Code..." style="flex:1;min-width:240px;padding:10px 14px;background:var(--bg-glass);border:1px solid var(--border-subtle);border-radius:8px;color:var(--text-primary);font-family:inherit;font-size:0.82rem;outline:none" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='var(--border-subtle)'">
+                        <select id="peb-status-filter" style="padding:10px 14px;background:var(--bg-glass);border:1px solid var(--border-subtle);border-radius:8px;color:var(--text-primary);font-family:inherit;font-size:0.82rem;outline:none;appearance:auto;min-width:140px">
+                            <option value="all">Semua Status</option>
+                            <option value="approved">Approved</option>
+                            <option value="pending">Pending</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                        <button class="btn-action secondary" style="padding:10px 16px;font-size:0.8rem" id="peb-filter-btn">🔎 Filter</button>
+                    </div>
+                </div>
+                <!-- PEB Table -->
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">Daftar Dokumen PEB</h3><span style="font-size:0.75rem;color:var(--text-muted)" id="peb-count">Menampilkan 10 dari 391 dokumen</span></div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th>No</th><th>No. Dokumen</th><th>Perusahaan</th><th>HS Code</th><th>Deskripsi</th><th>Nilai</th><th>Bea Keluar</th><th>Status</th><th>Tanggal</th><th>Aksi</th></tr></thead>
+                            <tbody id="peb-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div><!-- /page-peb -->
+
+            <!-- ===== PAGE: COMPLIANCE ===== -->
+            <div id="page-compliance" class="page-content" style="display:none">
+                <div class="welcome-bar">
+                    <h1>🛡️ Compliance Check<span>Kepatuhan Regulasi Kepabeanan</span></h1>
+                    <div class="welcome-actions">
+                        <button class="btn-action secondary" id="btn-compliance-export">📊 Export Laporan</button>
+                        <button class="btn-action primary" id="btn-run-compliance">🔍 Jalankan Compliance Check</button>
+                    </div>
+                </div>
+                <div class="stat-cards">
+                    <div class="stat-card"><div class="stat-card-header"><div class="stat-card-icon green">✅</div><span class="stat-trend up">↑ 2.1%</span></div><div class="stat-value">98.5%</div><div class="stat-label">Compliance Rate</div></div>
+                    <div class="stat-card"><div class="stat-card-header"><div class="stat-card-icon blue">📋</div></div><div class="stat-value">1,224</div><div class="stat-label">Dokumen Sesuai</div></div>
+                    <div class="stat-card"><div class="stat-card-header"><div class="stat-card-icon orange">⚠️</div></div><div class="stat-value">18</div><div class="stat-label">Perlu Review</div></div>
+                    <div class="stat-card"><div class="stat-card-header"><div class="stat-card-icon" style="background:rgba(239,68,68,0.1);color:var(--error)">❌</div></div><div class="stat-value">5</div><div class="stat-label">Tidak Sesuai</div></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">⚠️ Dokumen Perlu Review</h3><span style="font-size:0.75rem;color:var(--text-muted)">18 dokumen memerlukan perhatian</span></div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th>No</th><th>Dokumen</th><th>Perusahaan</th><th>HS Code</th><th>Masalah</th><th>Severity</th><th>Aksi</th></tr></thead>
+                            <tbody>
+                                <tr><td>1</td><td class="doc-name">PIB-2026-001239</td><td>PT. Nusantara Plastik</td><td class="hs-code">3901.10.90</td><td>Tarif BM tidak sesuai PMK terbaru</td><td><span class="badge rejected">High</span></td><td class="table-actions"><button class="table-btn" onclick="showToast('🔍 Membuka detail compliance PIB-2026-001239','info')">Review</button><button class="table-btn" onclick="showToast('✅ PIB-2026-001239 ditandai resolved','success')">Resolve</button></td></tr>
+                                <tr><td>2</td><td class="doc-name">PEB-2026-000890</td><td>PT. Exportindo</td><td class="hs-code">0901.11.00</td><td>Dokumen SKA belum dilampirkan</td><td><span class="badge rejected">High</span></td><td class="table-actions"><button class="table-btn" onclick="showToast('🔍 Membuka detail compliance PEB-2026-000890','info')">Review</button><button class="table-btn" onclick="showToast('✅ PEB-2026-000890 ditandai resolved','success')">Resolve</button></td></tr>
+                                <tr><td>3</td><td class="doc-name">PIB-2026-001240</td><td>PT. Cahaya Timur</td><td class="hs-code">7210.49.19</td><td>Lartas SPPT SNI expired</td><td><span class="badge pending">Medium</span></td><td class="table-actions"><button class="table-btn" onclick="showToast('🔍 Membuka detail compliance PIB-2026-001240','info')">Review</button><button class="table-btn" onclick="showToast('✅ PIB-2026-001240 ditandai resolved','success')">Resolve</button></td></tr>
+                                <tr><td>4</td><td class="doc-name">PIB-2026-001236</td><td>CV. Aneka Rasa</td><td class="hs-code">2106.90.99</td><td>Izin BPOM belum terverifikasi</td><td><span class="badge pending">Medium</span></td><td class="table-actions"><button class="table-btn" onclick="showToast('🔍 Membuka detail compliance PIB-2026-001236','info')">Review</button><button class="table-btn" onclick="showToast('✅ PIB-2026-001236 ditandai resolved','success')">Resolve</button></td></tr>
+                                <tr><td>5</td><td class="doc-name">PIB-2026-001235</td><td>PT. Kimia Farma</td><td class="hs-code">3004.50.10</td><td>Perubahan PMK tarif vitamin</td><td><span class="badge processing">Low</span></td><td class="table-actions"><button class="table-btn" onclick="showToast('🔍 Membuka detail compliance PIB-2026-001235','info')">Review</button><button class="table-btn" onclick="showToast('✅ PIB-2026-001235 ditandai resolved','success')">Resolve</button></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="dashboard-grid" style="grid-template-columns:1fr 1fr">
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">📜 Regulasi Terbaru</h3></div>
+                        <div class="insight-item" style="cursor:pointer" onclick="showToast('📜 Membuka PMK No.26/PMK.04/2026...','info')"><div class="insight-icon orange">📋</div><p class="insight-text"><strong>PMK No.26/PMK.04/2026</strong><br>Perubahan tarif BM untuk produk plastik HS 3901-3914. Berlaku 1 Juni 2026.</p></div>
+                        <div class="insight-item" style="cursor:pointer" onclick="showToast('📜 Membuka Permendag No.18/2026...','info')"><div class="insight-icon blue">📋</div><p class="insight-text"><strong>Permendag No.18/2026</strong><br>Ketentuan baru impor baja lapis — wajib SPPT SNI dan laporan surveyor.</p></div>
+                        <div class="insight-item" style="cursor:pointer" onclick="showToast('📜 Membuka SE DJBC No.12/2026...','info')"><div class="insight-icon green">📋</div><p class="insight-text"><strong>SE DJBC No.12/2026</strong><br>Update prosedur validasi dokumen PIB melalui CEISA 4.0 sistem baru.</p></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">📊 Compliance per Kategori</h3></div>
+                        <div style="display:flex;flex-direction:column;gap:14px;padding-top:4px">
+                            <div><div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:4px"><span>Tarif & Klasifikasi</span><span style="color:var(--success);font-weight:600">99.2%</span></div><div style="height:6px;background:var(--border-subtle);border-radius:3px;overflow:hidden"><div style="width:99.2%;height:100%;background:var(--success);border-radius:3px"></div></div></div>
+                            <div><div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:4px"><span>Dokumen Lartas</span><span style="color:var(--warning);font-weight:600">96.8%</span></div><div style="height:6px;background:var(--border-subtle);border-radius:3px;overflow:hidden"><div style="width:96.8%;height:100%;background:var(--warning);border-radius:3px"></div></div></div>
+                            <div><div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:4px"><span>Nilai Pabean</span><span style="color:var(--success);font-weight:600">99.5%</span></div><div style="height:6px;background:var(--border-subtle);border-radius:3px;overflow:hidden"><div style="width:99.5%;height:100%;background:var(--success);border-radius:3px"></div></div></div>
+                            <div><div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:4px"><span>Izin BPOM/SNI</span><span style="color:var(--warning);font-weight:600">95.1%</span></div><div style="height:6px;background:var(--border-subtle);border-radius:3px;overflow:hidden"><div style="width:95.1%;height:100%;background:var(--warning);border-radius:3px"></div></div></div>
+                            <div><div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:4px"><span>Origin / FTA</span><span style="color:var(--success);font-weight:600">98.9%</span></div><div style="height:6px;background:var(--border-subtle);border-radius:3px;overflow:hidden"><div style="width:98.9%;height:100%;background:var(--success);border-radius:3px"></div></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div><!-- /page-compliance -->
+
+            <!-- ===== PAGE: LAPORAN ===== -->
+            <div id="page-laporan" class="page-content" style="display:none">
+                <div class="welcome-bar">
+                    <h1>📊 Laporan & Analytics<span>Monitoring Aktivitas Kepabeanan</span></h1>
+                    <div class="welcome-actions">
+                        <button class="btn-action secondary" id="btn-laporan-pdf">📄 Export PDF</button>
+                        <button class="btn-action primary" id="btn-laporan-generate">🔄 Generate Laporan</button>
+                    </div>
+                </div>
+                <div class="stat-cards">
+                    <div class="stat-card"><div class="stat-card-header"><div class="stat-card-icon blue">📄</div><span class="stat-trend up">↑ 12.5%</span></div><div class="stat-value">1,247</div><div class="stat-label">Total Dokumen Mei</div></div>
+                    <div class="stat-card"><div class="stat-card-header"><div class="stat-card-icon green">💰</div><span class="stat-trend up">↑ 18.3%</span></div><div class="stat-value">$4.2M</div><div class="stat-label">Total Nilai Impor</div></div>
+                    <div class="stat-card"><div class="stat-card-header"><div class="stat-card-icon purple">📤</div><span class="stat-trend up">↑ 9.7%</span></div><div class="stat-value">$3.8M</div><div class="stat-label">Total Nilai Ekspor</div></div>
+                    <div class="stat-card"><div class="stat-card-header"><div class="stat-card-icon orange">⏱️</div><span class="stat-trend down">↓ 22%</span></div><div class="stat-value">2.3 jam</div><div class="stat-label">Rata-rata Proses</div></div>
+                </div>
+                <div class="dashboard-grid" style="grid-template-columns:1fr 1fr">
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">📈 Tren Dokumen Bulanan</h3></div>
+                        <div style="display:flex;align-items:flex-end;gap:10px;height:180px;padding-top:10px">
+                            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><div style="width:100%;border-radius:4px 4px 0 0;background:linear-gradient(to top,rgba(0,212,255,0.3),rgba(0,212,255,0.08));height:45%"></div><span style="font-size:0.6rem;color:var(--text-muted)">Jan</span></div>
+                            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><div style="width:100%;border-radius:4px 4px 0 0;background:linear-gradient(to top,rgba(0,212,255,0.3),rgba(0,212,255,0.08));height:52%"></div><span style="font-size:0.6rem;color:var(--text-muted)">Feb</span></div>
+                            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><div style="width:100%;border-radius:4px 4px 0 0;background:linear-gradient(to top,rgba(0,212,255,0.3),rgba(0,212,255,0.08));height:68%"></div><span style="font-size:0.6rem;color:var(--text-muted)">Mar</span></div>
+                            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><div style="width:100%;border-radius:4px 4px 0 0;background:linear-gradient(to top,rgba(0,212,255,0.3),rgba(0,212,255,0.08));height:60%"></div><span style="font-size:0.6rem;color:var(--text-muted)">Apr</span></div>
+                            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><div style="width:100%;border-radius:4px 4px 0 0;background:linear-gradient(to top,var(--primary),rgba(0,102,255,0.5));height:85%"></div><span style="font-size:0.6rem;color:var(--primary);font-weight:600">Mei</span></div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">📋 Distribusi Tipe Dokumen</h3></div>
+                        <div style="display:flex;flex-direction:column;gap:14px;padding-top:4px">
+                            <div><div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:4px"><span>📥 PIB (Impor)</span><span style="color:var(--primary);font-weight:600">856 (68.6%)</span></div><div style="height:8px;background:var(--border-subtle);border-radius:4px;overflow:hidden"><div style="width:68.6%;height:100%;background:linear-gradient(90deg,var(--primary),var(--primary-dark));border-radius:4px"></div></div></div>
+                            <div><div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:4px"><span>📤 PEB (Ekspor)</span><span style="color:var(--accent);font-weight:600">391 (31.4%)</span></div><div style="height:8px;background:var(--border-subtle);border-radius:4px;overflow:hidden"><div style="width:31.4%;height:100%;background:linear-gradient(90deg,var(--accent),#9333ea);border-radius:4px"></div></div></div>
+                            <div><div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:4px"><span>📄 RKSP</span><span style="color:var(--success);font-weight:600">156</span></div><div style="height:8px;background:var(--border-subtle);border-radius:4px;overflow:hidden"><div style="width:12.5%;height:100%;background:var(--success);border-radius:4px"></div></div></div>
+                            <div><div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:4px"><span>📑 Manifest</span><span style="color:var(--warning);font-weight:600">89</span></div><div style="height:8px;background:var(--border-subtle);border-radius:4px;overflow:hidden"><div style="width:7.1%;height:100%;background:var(--warning);border-radius:4px"></div></div></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">🏢 Top 8 Perusahaan</h3><span style="font-size:0.75rem;color:var(--text-muted)">Berdasarkan volume dokumen bulan Mei 2026</span></div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th>Rank</th><th>Perusahaan</th><th>Total Dokumen</th><th>PIB</th><th>PEB</th><th>Nilai Total</th><th>Compliance</th></tr></thead>
+                            <tbody>
+                                <tr><td>🥇</td><td class="doc-name">PT. Global Trade</td><td>145</td><td>98</td><td>47</td><td>USD 12.4M</td><td><span class="badge approved">99.3%</span></td></tr>
+                                <tr><td>🥈</td><td class="doc-name">PT. Sumber Makmur</td><td>128</td><td>128</td><td>0</td><td>USD 8.7M</td><td><span class="badge approved">98.4%</span></td></tr>
+                                <tr><td>🥉</td><td class="doc-name">PT. Sawit Nusantara</td><td>112</td><td>0</td><td>112</td><td>USD 15.2M</td><td><span class="badge approved">99.1%</span></td></tr>
+                                <tr><td>4</td><td class="doc-name">PT. Mega Impor</td><td>95</td><td>95</td><td>0</td><td>USD 6.3M</td><td><span class="badge approved">97.9%</span></td></tr>
+                                <tr><td>5</td><td class="doc-name">PT. Indah Cargo</td><td>87</td><td>32</td><td>55</td><td>USD 4.8M</td><td><span class="badge approved">98.8%</span></td></tr>
+                                <tr><td>6</td><td class="doc-name">PT. Rajawali Nikel</td><td>76</td><td>0</td><td>76</td><td>USD 18.9M</td><td><span class="badge approved">99.7%</span></td></tr>
+                                <tr><td>7</td><td class="doc-name">CV. Bersama Jaya</td><td>64</td><td>64</td><td>0</td><td>USD 2.1M</td><td><span class="badge pending">95.3%</span></td></tr>
+                                <tr><td>8</td><td class="doc-name">PT. Timah Bangka</td><td>58</td><td>0</td><td>58</td><td>USD 22.1M</td><td><span class="badge approved">99.0%</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div><!-- /page-laporan -->
+
+        </main>
+    </div>
+</div>
+
+<!-- Search Modal -->
+<div class="search-modal" id="search-modal">
+    <div class="search-modal-box">
+        <div class="search-input-wrapper">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="text" class="search-input" id="search-input" placeholder="Cari dokumen, HS code, perusahaan..." autofocus>
+            <span class="search-kbd">ESC</span>
+        </div>
+        <div class="search-results">
+            <div class="search-result-item"><span class="sr-icon">📄</span>PIB-2026-001247 — PT. Maju Logistik</div>
+            <div class="search-result-item"><span class="sr-icon">🔍</span>HS Code 8471.30.10 — Laptop</div>
+            <div class="search-result-item"><span class="sr-icon">🏢</span>PT. Global Shipping Indonesia</div>
+            <div class="search-result-item"><span class="sr-icon">📊</span>Laporan Analytics Mei 2026</div>
+        </div>
+        <div class="search-hint">Tekan ↵ untuk memilih · ESC untuk menutup</div>
+    </div>
+</div>
+
+<script>
+/* ============================================
+   InCustoms AI Dashboard — Full Interactive
+   ============================================ */
+
+// ===== Real Document Data =====
+const documents = [
+    { id:'PIB-2026-001247', type:'PIB', company:'PT. Sumber Makmur', hs:'8471.30.10', hsDesc:'Laptop / Notebook', status:'approved', date:'26 Mei 2026', bm:'0%', pdri:'11%', nilai:'USD 125,000', netto:'450 KG' },
+    { id:'PEB-2026-000891', type:'PEB', company:'PT. Indah Cargo', hs:'1801.00.00', hsDesc:'Biji Kakao Utuh', status:'approved', date:'26 Mei 2026', bm:'5%', pdri:'10%', nilai:'USD 89,500', netto:'12,000 KG' },
+    { id:'PIB-2026-001246', type:'PIB', company:'CV. Bersama Jaya', hs:'6109.10.00', hsDesc:'T-shirt Cotton', status:'pending', date:'25 Mei 2026', bm:'15%', pdri:'17.5%', nilai:'USD 32,000', netto:'2,400 KG' },
+    { id:'MNF-2026-000445', type:'Manifest', company:'PT. Pelayaran Nusantara', hs:'—', hsDesc:'—', status:'processing', date:'25 Mei 2026', bm:'—', pdri:'—', nilai:'—', netto:'—' },
+    { id:'PIB-2026-001245', type:'PIB', company:'PT. Global Trade', hs:'8703.23.60', hsDesc:'Kendaraan CKD 1500-3000cc', status:'approved', date:'25 Mei 2026', bm:'40%', pdri:'35%', nilai:'USD 458,000', netto:'5,600 KG' },
+    { id:'RKSP-2026-000334', type:'RKSP', company:'PT. Samudera Lines', hs:'—', hsDesc:'—', status:'approved', date:'24 Mei 2026', bm:'—', pdri:'—', nilai:'—', netto:'—' },
+    { id:'PEB-2026-000890', type:'PEB', company:'PT. Exportindo', hs:'0901.11.00', hsDesc:'Kopi Arabika Mentah', status:'rejected', date:'24 Mei 2026', bm:'0%', pdri:'0%', nilai:'USD 67,800', netto:'18,000 KG' },
+    { id:'PIB-2026-001244', type:'PIB', company:'PT. Mega Impor', hs:'8517.12.00', hsDesc:'Smartphone / Telepon Genggam', status:'approved', date:'24 Mei 2026', bm:'0%', pdri:'17.5%', nilai:'USD 210,000', netto:'320 KG' }
+];
+
+const chartData = {
+    '7': [45,72,58,85,63,40,92],
+    '30': [65,48,73,55,80,68,42,90,58,75,62,50,88,46,70,55,82,60,95,43,78,66,54,85,47,72,60,88,50,76],
+    '90': [70,55,80,65,90,72,58,84,63,78,50,85,68,75,45,88,60,82,55,92,48,76,70,85,58,90,65,78,52,88]
+};
+
+// ===== Date Display =====
+document.getElementById('today-date').textContent = new Date().toLocaleDateString('id-ID', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+
+// ===== Toast System =====
+function showToast(msg, type='info') {
+    let container = document.getElementById('toast-container');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'toast-container';
+        container.style.cssText = 'position:fixed;top:80px;right:20px;z-index:3000;display:flex;flex-direction:column;gap:10px;pointer-events:none';
+        document.body.appendChild(container);
+    }
+    const colors = {
+        info: { bg:'rgba(0,212,255,0.12)', border:'rgba(0,212,255,0.3)', text:'#00d4ff' },
+        success: { bg:'rgba(16,185,129,0.12)', border:'rgba(16,185,129,0.3)', text:'#10b981' },
+        warning: { bg:'rgba(245,158,11,0.12)', border:'rgba(245,158,11,0.3)', text:'#f59e0b' },
+        error: { bg:'rgba(239,68,68,0.12)', border:'rgba(239,68,68,0.3)', text:'#ef4444' }
+    };
+    const c = colors[type] || colors.info;
+    const toast = document.createElement('div');
+    toast.style.cssText = `background:${c.bg};backdrop-filter:blur(16px);border:1px solid ${c.border};border-radius:12px;padding:14px 20px;color:${c.text};font-size:0.82rem;font-weight:500;pointer-events:all;cursor:pointer;transform:translateX(120%);transition:transform 0.4s cubic-bezier(0.4,0,0.2,1);box-shadow:0 8px 32px rgba(0,0,0,0.3);font-family:Inter,sans-serif;max-width:380px`;
+    toast.textContent = msg;
+    container.appendChild(toast);
+    requestAnimationFrame(() => toast.style.transform = 'translateX(0)');
+    toast.onclick = () => { toast.style.transform = 'translateX(120%)'; setTimeout(() => toast.remove(), 400); };
+    setTimeout(() => { toast.style.transform = 'translateX(120%)'; setTimeout(() => toast.remove(), 400); }, 4000);
+}
+
+// ===== Sidebar Collapse =====
+document.getElementById('collapse-btn').addEventListener('click', () => {
+    const sb = document.getElementById('sidebar');
+    sb.classList.toggle('collapsed');
+    document.getElementById('collapse-btn').textContent = sb.classList.contains('collapsed') ? '▶' : '◀';
+    document.getElementById('app').classList.toggle('sidebar-collapsed');
+});
+
+// ===== Mobile Toggle =====
+document.getElementById('mobile-toggle').addEventListener('click', () => {
+    document.getElementById('sidebar').classList.toggle('mobile-open');
+});
+
+// ===== Notification Dropdown =====
+const notifBtn = document.getElementById('notif-btn');
+notifBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    document.getElementById('notif-dropdown').classList.toggle('open');
+});
+document.addEventListener('click', () => document.getElementById('notif-dropdown').classList.remove('open'));
+
+// Mark all read
+document.getElementById('mark-all-read').addEventListener('click', (e) => {
+    e.stopPropagation();
+    document.querySelectorAll('.notif-dot').forEach(d => d.classList.add('read'));
+    const badge = document.querySelector('.notif-badge');
+    if (badge) badge.style.display = 'none';
+    showToast('✅ Semua notifikasi telah ditandai dibaca', 'success');
+});
+
+// Individual notification click
+document.querySelectorAll('.notif-item').forEach(item => {
+    item.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const dot = item.querySelector('.notif-dot');
+        if (dot) dot.classList.add('read');
+        const text = item.querySelector('.notif-text strong');
+        if (text) showToast(`📄 Membuka ${text.textContent}...`, 'info');
+        document.getElementById('notif-dropdown').classList.remove('open');
+    });
+});
+
+// ===== Search Modal =====
+function openSearch() { document.getElementById('search-modal').classList.add('open'); document.getElementById('search-input').focus(); }
+function closeSearch() { document.getElementById('search-modal').classList.remove('open'); document.getElementById('search-input').value = ''; renderSearchResults(''); }
+
+document.getElementById('search-trigger').addEventListener('click', openSearch);
+document.getElementById('search-modal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeSearch(); });
+document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'k') { e.preventDefault(); openSearch(); }
+    if (e.key === 'Escape') closeSearch();
+});
+
+// Live search filtering
+document.getElementById('search-input').addEventListener('input', (e) => renderSearchResults(e.target.value));
+
+function renderSearchResults(query) {
+    const container = document.querySelector('.search-results');
+    if (!query.trim()) {
+        container.innerHTML = `
+            <div class="search-result-item" data-action="pib"><span class="sr-icon">📥</span>Dokumen PIB — 856 dokumen</div>
+            <div class="search-result-item" data-action="peb"><span class="sr-icon">📤</span>Dokumen PEB — 391 dokumen</div>
+            <div class="search-result-item" data-action="hs"><span class="sr-icon">🔍</span>HS Code Classifier</div>
+            <div class="search-result-item" data-action="ceisa"><span class="sr-icon">🔗</span>Status CEISA 4.0</div>`;
+    } else {
+        const q = query.toLowerCase();
+        const filtered = documents.filter(d => 
+            d.id.toLowerCase().includes(q) || d.type.toLowerCase().includes(q) || 
+            d.company.toLowerCase().includes(q) || d.hs.includes(q) || d.hsDesc.toLowerCase().includes(q)
+        );
+        if (filtered.length === 0) {
+            container.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text-muted);font-size:0.85rem">Tidak ditemukan hasil untuk "' + query + '"</div>';
+        } else {
+            container.innerHTML = filtered.map(d => `
+                <div class="search-result-item" data-doc-id="${d.id}">
+                    <span class="sr-icon">${d.type === 'PIB' ? '📥' : d.type === 'PEB' ? '📤' : '📄'}</span>
+                    ${d.id} — ${d.company} ${d.hs !== '—' ? '(' + d.hs + ')' : ''}
+                </div>
+            `).join('');
+        }
+    }
+    // Bind click events
+    container.querySelectorAll('.search-result-item').forEach(item => {
+        item.addEventListener('click', () => {
+            const docId = item.dataset.docId;
+            if (docId) {
+                const doc = documents.find(d => d.id === docId);
+                if (doc) showDocDetail(doc);
+            } else if (item.dataset.action === 'hs') {
+                window.location.href = 'hs-classifier.html';
+            } else {
+                showToast('📄 Navigasi ke ' + item.textContent.trim(), 'info');
+            }
+            closeSearch();
+        });
+    });
+}
+
+// ===== Chart Tabs =====
+document.querySelectorAll('.card-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        tab.parentElement.querySelectorAll('.card-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const period = tab.textContent.includes('7') ? '7' : tab.textContent.includes('30') ? '30' : '90';
+        animateChart(period);
+        showToast(`📊 Data aktivitas ${tab.textContent} ditampilkan`, 'info');
+    });
+});
+
+function animateChart(period) {
+    const bars = document.querySelectorAll('.chart-bar');
+    const data = chartData[period] || chartData['7'];
+    const labels = document.querySelectorAll('.chart-bar-label');
+    const dayLabels7 = ['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+    
+    // For 7-day view, use week labels; otherwise randomize from data
+    bars.forEach((bar, i) => {
+        const val = data[i % data.length];
+        bar.style.transition = 'height 0.5s cubic-bezier(0.4,0,0.2,1)';
+        bar.style.height = val + '%';
+        bar.setAttribute('title', `${val} dokumen diproses`);
+    });
+}
+
+// ===== Document Detail Modal =====
+function showDocDetail(doc) {
+    let modal = document.getElementById('doc-detail-modal');
+    if (modal) modal.remove();
+
+    const statusColors = { approved:'#10b981', pending:'#f59e0b', rejected:'#ef4444', processing:'#00d4ff' };
+    const statusLabels = { approved:'✅ Approved', pending:'⏳ Pending', rejected:'❌ Rejected', processing:'🔄 Processing' };
+    const statusBg = { approved:'rgba(16,185,129,0.1)', pending:'rgba(245,158,11,0.1)', rejected:'rgba(239,68,68,0.1)', processing:'rgba(0,212,255,0.1)' };
+
+    modal = document.createElement('div');
+    modal.id = 'doc-detail-modal';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.65);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;z-index:2000;opacity:0;transition:opacity 0.25s;padding:20px';
+
+    modal.innerHTML = `
+    <div style="background:var(--bg-secondary);border:1px solid var(--border-glass);border-radius:16px;max-width:580px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,0.5);transform:translateY(16px);transition:transform 0.3s">
+        <div style="padding:24px 28px;border-bottom:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:center">
+            <div>
+                <h3 style="font-size:1.15rem;font-weight:700;color:var(--text-primary);margin-bottom:4px">${doc.id}</h3>
+                <p style="font-size:0.8rem;color:var(--text-muted)">${doc.company} · ${doc.date}</p>
+            </div>
+            <button onclick="this.closest('#doc-detail-modal').remove()" style="background:none;border:none;color:var(--text-muted);font-size:1.5rem;cursor:pointer;padding:4px">&times;</button>
+        </div>
+        <div style="padding:24px 28px">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px">
+                <div style="padding:14px;background:var(--bg-glass);border:1px solid var(--border-subtle);border-radius:10px">
+                    <div style="font-size:0.68rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px">Tipe Dokumen</div>
+                    <div style="font-size:0.95rem;font-weight:700;color:var(--text-primary)">${doc.type}</div>
+                </div>
+                <div style="padding:14px;background:${statusBg[doc.status]};border:1px solid ${statusColors[doc.status]}33;border-radius:10px">
+                    <div style="font-size:0.68rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px">Status</div>
+                    <div style="font-size:0.95rem;font-weight:700;color:${statusColors[doc.status]}">${statusLabels[doc.status]}</div>
+                </div>
+                <div style="padding:14px;background:var(--bg-glass);border:1px solid var(--border-subtle);border-radius:10px">
+                    <div style="font-size:0.68rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px">HS Code</div>
+                    <div style="font-size:0.95rem;font-weight:700;color:var(--primary);font-family:'JetBrains Mono',monospace">${doc.hs}</div>
+                    <div style="font-size:0.72rem;color:var(--text-muted);margin-top:2px">${doc.hsDesc}</div>
+                </div>
+                <div style="padding:14px;background:var(--bg-glass);border:1px solid var(--border-subtle);border-radius:10px">
+                    <div style="font-size:0.68rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px">Nilai Barang</div>
+                    <div style="font-size:0.95rem;font-weight:700;color:var(--text-primary)">${doc.nilai}</div>
+                </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px">
+                <div style="padding:12px;background:var(--bg-glass);border:1px solid var(--border-subtle);border-radius:8px;text-align:center">
+                    <div style="font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;margin-bottom:3px">Bea Masuk</div>
+                    <div style="font-size:0.9rem;font-weight:700;color:var(--warning)">${doc.bm}</div>
+                </div>
+                <div style="padding:12px;background:var(--bg-glass);border:1px solid var(--border-subtle);border-radius:8px;text-align:center">
+                    <div style="font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;margin-bottom:3px">PDRI</div>
+                    <div style="font-size:0.9rem;font-weight:700;color:var(--accent)">${doc.pdri}</div>
+                </div>
+                <div style="padding:12px;background:var(--bg-glass);border:1px solid var(--border-subtle);border-radius:8px;text-align:center">
+                    <div style="font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;margin-bottom:3px">Berat Netto</div>
+                    <div style="font-size:0.9rem;font-weight:700;color:var(--text-primary)">${doc.netto}</div>
+                </div>
+            </div>
+            <div style="display:flex;gap:10px">
+                <button onclick="submitToCeisa('${doc.id}')" style="flex:1;padding:12px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:white;border:none;border-radius:10px;font-weight:600;font-size:0.82rem;cursor:pointer;font-family:inherit;transition:all 0.2s" onmouseenter="this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 20px rgba(0,212,255,0.3)'" onmouseleave="this.style.transform='';this.style.boxShadow=''">🔗 Submit ke CEISA 4.0</button>
+                <button onclick="printDoc('${doc.id}')" style="padding:12px 18px;background:var(--bg-glass);border:1px solid var(--border-subtle);border-radius:10px;color:var(--text-secondary);font-size:0.82rem;font-weight:600;cursor:pointer;font-family:inherit;transition:all 0.2s" onmouseenter="this.style.borderColor='var(--primary)';this.style.color='var(--primary)'" onmouseleave="this.style.borderColor='var(--border-subtle)';this.style.color='var(--text-secondary)'">🖨️ Cetak</button>
+                <button onclick="this.closest('#doc-detail-modal').remove()" style="padding:12px 18px;background:var(--bg-glass);border:1px solid var(--border-subtle);border-radius:10px;color:var(--text-secondary);font-size:0.82rem;font-weight:600;cursor:pointer;font-family:inherit;transition:all 0.2s" onmouseenter="this.style.borderColor='var(--border-glass)'" onmouseleave="this.style.borderColor='var(--border-subtle)'">Tutup</button>
+            </div>
+        </div>
+    </div>`;
+
+    document.body.appendChild(modal);
+    requestAnimationFrame(() => { modal.style.opacity = '1'; modal.querySelector('div').style.transform = 'translateY(0)'; });
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+    document.addEventListener('keydown', function escHandler(e) { if (e.key === 'Escape') { modal.remove(); document.removeEventListener('keydown', escHandler); } });
+}
+
+function submitToCeisa(docId) {
+    showToast(`🔗 ${docId} sedang dikirim ke CEISA 4.0...`, 'info');
+    setTimeout(() => showToast(`✅ ${docId} berhasil disubmit ke CEISA 4.0`, 'success'), 2000);
+}
+
+function printDoc(docId) {
+    showToast(`🖨️ Mencetak ${docId}...`, 'info');
+}
+
+// ===== Upload Document Modal =====
+document.getElementById('btn-upload').addEventListener('click', showUploadModal);
+
+function showUploadModal() {
+    let modal = document.getElementById('upload-modal');
+    if (modal) modal.remove();
+
+    modal = document.createElement('div');
+    modal.id = 'upload-modal';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.65);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;z-index:2000;opacity:0;transition:opacity 0.25s;padding:20px';
+
+    modal.innerHTML = `
+    <div style="background:var(--bg-secondary);border:1px solid var(--border-glass);border-radius:16px;max-width:520px;width:100%;box-shadow:0 24px 64px rgba(0,0,0,0.5);transform:translateY(16px);transition:transform 0.3s">
+        <div style="padding:24px 28px;border-bottom:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:center">
+            <h3 style="font-size:1.1rem;font-weight:700">📤 Upload Dokumen Baru</h3>
+            <button onclick="this.closest('#upload-modal').remove()" style="background:none;border:none;color:var(--text-muted);font-size:1.5rem;cursor:pointer">&times;</button>
+        </div>
+        <div style="padding:24px 28px">
+            <div style="margin-bottom:20px">
+                <label style="font-size:0.75rem;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.04em;display:block;margin-bottom:6px">Tipe Dokumen</label>
+                <select id="upload-type" style="width:100%;padding:11px 14px;background:var(--bg-glass);border:1px solid var(--border-subtle);border-radius:8px;color:var(--text-primary);font-family:inherit;font-size:0.85rem;outline:none;appearance:auto">
+                    <option value="PIB">PIB — Pemberitahuan Impor Barang</option>
+                    <option value="PEB">PEB — Pemberitahuan Ekspor Barang</option>
+                    <option value="RKSP">RKSP — Rencana Kedatangan Sarana Pengangkut</option>
+                    <option value="Manifest">Manifest</option>
+                </select>
+            </div>
+            <div style="margin-bottom:20px">
+                <label style="font-size:0.75rem;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.04em;display:block;margin-bottom:6px">Perusahaan</label>
+                <input type="text" id="upload-company" placeholder="Nama Perusahaan / PPJK" style="width:100%;padding:11px 14px;background:var(--bg-glass);border:1px solid var(--border-subtle);border-radius:8px;color:var(--text-primary);font-family:inherit;font-size:0.85rem;outline:none" onfocus="this.style.borderColor='var(--primary)';this.style.boxShadow='0 0 0 3px rgba(0,212,255,0.1)'" onblur="this.style.borderColor='var(--border-subtle)';this.style.boxShadow=''">
+            </div>
+            <div id="upload-dropzone" style="border:2px dashed var(--border-glass);border-radius:12px;padding:40px 20px;text-align:center;margin-bottom:20px;transition:all 0.2s;cursor:pointer" onmouseenter="this.style.borderColor='var(--primary)';this.style.background='rgba(0,212,255,0.03)'" onmouseleave="this.style.borderColor='var(--border-glass)';this.style.background=''">
+                <div style="font-size:2.5rem;margin-bottom:8px">📁</div>
+                <p style="font-size:0.85rem;font-weight:600;color:var(--text-primary);margin-bottom:4px">Drag & drop file di sini</p>
+                <p style="font-size:0.75rem;color:var(--text-muted)">Atau klik untuk memilih file (PDF, Excel, CSV)</p>
+                <div id="upload-file-name" style="margin-top:12px;font-size:0.8rem;color:var(--primary);font-weight:600;display:none"></div>
+            </div>
+            <button onclick="processUpload()" style="width:100%;padding:14px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:white;border:none;border-radius:10px;font-weight:700;font-size:0.9rem;cursor:pointer;font-family:inherit;transition:all 0.2s" onmouseenter="this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 20px rgba(0,212,255,0.3)'" onmouseleave="this.style.transform='';this.style.boxShadow=''">🚀 Upload & Proses dengan AI</button>
+        </div>
+    </div>`;
+
+    document.body.appendChild(modal);
+    requestAnimationFrame(() => { modal.style.opacity = '1'; modal.querySelector('div').style.transform = 'translateY(0)'; });
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+
+    // Dropzone click simulation
+    document.getElementById('upload-dropzone').addEventListener('click', () => {
+        const fileName = 'Invoice_PT_Maju_' + Date.now() + '.pdf';
+        const fileEl = document.getElementById('upload-file-name');
+        fileEl.textContent = '📎 ' + fileName;
+        fileEl.style.display = 'block';
+        showToast('📎 File terpilih: ' + fileName, 'info');
+    });
+}
+
+function processUpload() {
+    const type = document.getElementById('upload-type')?.value || 'PIB';
+    const company = document.getElementById('upload-company')?.value || 'PT. Unknown';
+    const btn = document.querySelector('#upload-modal button[onclick="processUpload()"]');
+    
+    if (btn) { btn.textContent = '⏳ AI sedang memproses...'; btn.style.pointerEvents = 'none'; btn.style.opacity = '0.7'; }
+    
+    showToast(`🤖 AI InCustoms sedang menganalisis dokumen ${type}...`, 'info');
+    
+    setTimeout(() => {
+        showToast(`✅ Dokumen ${type} berhasil diproses! HS Code terklasifikasi.`, 'success');
+        const modal = document.getElementById('upload-modal');
+        if (modal) modal.remove();
+    }, 2500);
+}
+
+// ===== Table Button Handlers =====
+document.querySelectorAll('.table-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+        const row = e.target.closest('tr');
+        const docName = row.querySelector('.doc-name')?.textContent;
+        const doc = documents.find(d => d.id === docName);
+        
+        if (e.target.textContent === 'View' && doc) {
+            showDocDetail(doc);
+        } else if (e.target.textContent === 'Edit') {
+            showToast(`📝 Mode edit untuk ${docName} — fitur segera hadir`, 'warning');
+        }
+    });
+});
+
+// ===== Nav Page Switching =====
+function switchPage(pageName) {
+    // Hide all pages
+    document.querySelectorAll('.page-content').forEach(p => { p.classList.remove('active'); p.style.display = 'none'; });
+    // Show target page
+    const target = document.getElementById('page-' + pageName);
+    if (target) { target.style.display = 'block'; requestAnimationFrame(() => target.classList.add('active')); }
+    // Update nav
+    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+    const navItem = document.querySelector('.nav-item[data-page="' + pageName + '"]');
+    if (navItem) navItem.classList.add('active');
+    // Populate tables on first visit
+    if (pageName === 'pib') populatePIBTable();
+    if (pageName === 'peb') populatePEBTable();
+    // Close mobile sidebar
+    document.getElementById('sidebar').classList.remove('mobile-open');
+}
+
+document.querySelectorAll('.nav-item[data-page]').forEach(item => {
+    item.addEventListener('click', () => switchPage(item.dataset.page));
+});
+
+// ===== PIB Data =====
+const pibDocuments = [
+    { id:'PIB-2026-001247', company:'PT. Sumber Makmur', hs:'8471.30.10', desc:'Laptop / Notebook', nilai:'USD 125,000', bm:'0%', status:'approved', date:'26 Mei 2026' },
+    { id:'PIB-2026-001246', company:'CV. Bersama Jaya', hs:'6109.10.00', desc:'T-shirt Cotton Knit', nilai:'USD 32,000', bm:'15%', status:'pending', date:'25 Mei 2026' },
+    { id:'PIB-2026-001245', company:'PT. Global Trade', hs:'8703.23.60', desc:'Kendaraan CKD 1500-3000cc', nilai:'USD 458,000', bm:'40%', status:'approved', date:'25 Mei 2026' },
+    { id:'PIB-2026-001244', company:'PT. Mega Impor', hs:'8517.12.00', desc:'Smartphone / Telepon Genggam', nilai:'USD 210,000', bm:'0%', status:'approved', date:'24 Mei 2026' },
+    { id:'PIB-2026-001243', company:'PT. Mulia Jaya', hs:'3004.90.99', desc:'Obat-obatan Campuran', nilai:'USD 89,200', bm:'5%', status:'approved', date:'24 Mei 2026' },
+    { id:'PIB-2026-001242', company:'CV. Sentosa Abadi', hs:'8528.72.93', desc:'Televisi LED > 43 inch', nilai:'USD 156,000', bm:'10%', status:'approved', date:'23 Mei 2026' },
+    { id:'PIB-2026-001241', company:'PT. Indo Farma', hs:'3002.15.00', desc:'Vaksin untuk Manusia', nilai:'USD 340,000', bm:'0%', status:'approved', date:'23 Mei 2026' },
+    { id:'PIB-2026-001240', company:'PT. Cahaya Timur', hs:'7210.49.19', desc:'Baja Lapis Seng (Galvanized)', nilai:'USD 278,000', bm:'12.5%', status:'pending', date:'22 Mei 2026' },
+    { id:'PIB-2026-001239', company:'PT. Nusantara Plastik', hs:'3901.10.90', desc:'Polietilena (LDPE) Granul', nilai:'USD 94,500', bm:'10%', status:'rejected', date:'22 Mei 2026' },
+    { id:'PIB-2026-001238', company:'PT. Sinar Baru', hs:'8443.32.40', desc:'Printer Inkjet Multifungsi', nilai:'USD 45,800', bm:'0%', status:'approved', date:'21 Mei 2026' },
+    { id:'PIB-2026-001237', company:'PT. Agung Motor', hs:'8711.20.90', desc:'Sepeda Motor 110-250cc', nilai:'USD 520,000', bm:'30%', status:'approved', date:'21 Mei 2026' },
+    { id:'PIB-2026-001236', company:'CV. Aneka Rasa', hs:'2106.90.99', desc:'Bahan Makanan Campuran', nilai:'USD 18,300', bm:'5%', status:'pending', date:'20 Mei 2026' },
+];
+
+// ===== PEB Data =====
+const pebDocuments = [
+    { id:'PEB-2026-000891', company:'PT. Indah Cargo', hs:'1801.00.00', desc:'Biji Kakao Utuh', nilai:'USD 89,500', bk:'0%', status:'approved', date:'26 Mei 2026' },
+    { id:'PEB-2026-000890', company:'PT. Exportindo', hs:'0901.11.00', desc:'Kopi Arabika Mentah', nilai:'USD 67,800', bk:'0%', status:'rejected', date:'24 Mei 2026' },
+    { id:'PEB-2026-000889', company:'PT. Sawit Nusantara', hs:'1511.10.00', desc:'Minyak Kelapa Sawit Mentah (CPO)', nilai:'USD 890,000', bk:'7.5%', status:'approved', date:'24 Mei 2026' },
+    { id:'PEB-2026-000888', company:'PT. Timah Bangka', hs:'8001.10.00', desc:'Timah Batangan (Tin Ingot)', nilai:'USD 1,250,000', bk:'5%', status:'approved', date:'23 Mei 2026' },
+    { id:'PEB-2026-000887', company:'PT. Kayu Lestari', hs:'4407.29.90', desc:'Kayu Gergajian Tropis', nilai:'USD 145,000', bk:'15%', status:'pending', date:'23 Mei 2026' },
+    { id:'PEB-2026-000886', company:'PT. Batik Keris', hs:'6214.90.00', desc:'Selendang Batik Sutra', nilai:'USD 32,400', bk:'0%', status:'approved', date:'22 Mei 2026' },
+    { id:'PEB-2026-000885', company:'PT. Rajawali Nikel', hs:'7502.10.00', desc:'Nikel Matte / Ferronickel', nilai:'USD 2,100,000', bk:'10%', status:'approved', date:'22 Mei 2026' },
+    { id:'PEB-2026-000884', company:'CV. Rempah Indo', hs:'0908.31.00', desc:'Kapulaga (Cardamom)', nilai:'USD 48,700', bk:'0%', status:'approved', date:'21 Mei 2026' },
+    { id:'PEB-2026-000883', company:'PT. Udang Mas', hs:'0306.17.10', desc:'Udang Beku (Frozen Shrimp)', nilai:'USD 320,000', bk:'0%', status:'approved', date:'21 Mei 2026' },
+    { id:'PEB-2026-000882', company:'PT. Furniture Jepara', hs:'9403.60.90', desc:'Mebel Kayu (Furniture)', nilai:'USD 78,500', bk:'0%', status:'pending', date:'20 Mei 2026' },
+];
+
+function populatePIBTable(filter, search) {
+    const tbody = document.getElementById('pib-table-body');
+    if (!tbody) return;
+    let data = pibDocuments;
+    if (filter && filter !== 'all') data = data.filter(d => d.status === filter);
+    if (search) { const q = search.toLowerCase(); data = data.filter(d => d.id.toLowerCase().includes(q) || d.company.toLowerCase().includes(q) || d.hs.includes(q) || d.desc.toLowerCase().includes(q)); }
+    const statusMap = { approved:'<span class="badge approved">Approved</span>', pending:'<span class="badge pending">Pending</span>', rejected:'<span class="badge rejected">Rejected</span>' };
+    tbody.innerHTML = data.map((d, i) =>
+        '<tr><td>' + (i+1) + '</td><td class="doc-name">' + d.id + '</td><td>' + d.company + '</td><td class="hs-code">' + d.hs + '</td><td>' + d.desc + '</td><td>' + d.nilai + '</td><td>' + d.bm + '</td><td>' + statusMap[d.status] + '</td><td>' + d.date + '</td><td class="table-actions"><button class="table-btn" onclick="viewPibDoc(\'' + d.id + '\')">View</button><button class="table-btn" onclick="showToast(\'📝 Edit ' + d.id + '\',\'info\')">Edit</button></td></tr>'
+    ).join('');
+    var countEl = document.getElementById('pib-count');
+    if (countEl) countEl.textContent = 'Menampilkan ' + data.length + ' dari 856 dokumen';
+}
+
+function populatePEBTable(filter, search) {
+    const tbody = document.getElementById('peb-table-body');
+    if (!tbody) return;
+    let data = pebDocuments;
+    if (filter && filter !== 'all') data = data.filter(d => d.status === filter);
+    if (search) { const q = search.toLowerCase(); data = data.filter(d => d.id.toLowerCase().includes(q) || d.company.toLowerCase().includes(q) || d.hs.includes(q) || d.desc.toLowerCase().includes(q)); }
+    const statusMap = { approved:'<span class="badge approved">Approved</span>', pending:'<span class="badge pending">Pending</span>', rejected:'<span class="badge rejected">Rejected</span>' };
+    tbody.innerHTML = data.map((d, i) =>
+        '<tr><td>' + (i+1) + '</td><td class="doc-name">' + d.id + '</td><td>' + d.company + '</td><td class="hs-code">' + d.hs + '</td><td>' + d.desc + '</td><td>' + d.nilai + '</td><td>' + d.bk + '</td><td>' + statusMap[d.status] + '</td><td>' + d.date + '</td><td class="table-actions"><button class="table-btn" onclick="viewPebDoc(\'' + d.id + '\')">View</button><button class="table-btn" onclick="showToast(\'📝 Edit ' + d.id + '\',\'info\')">Edit</button></td></tr>'
+    ).join('');
+    var countEl = document.getElementById('peb-count');
+    if (countEl) countEl.textContent = 'Menampilkan ' + data.length + ' dari 391 dokumen';
+}
+
+function viewPibDoc(id) {
+    var doc = pibDocuments.find(function(d) { return d.id === id; });
+    if (doc) showDocDetail({ id:doc.id, type:'PIB', company:doc.company, hs:doc.hs, hsDesc:doc.desc, status:doc.status, date:doc.date, bm:doc.bm, pdri:'11%', nilai:doc.nilai, netto:'—' });
+}
+function viewPebDoc(id) {
+    var doc = pebDocuments.find(function(d) { return d.id === id; });
+    if (doc) showDocDetail({ id:doc.id, type:'PEB', company:doc.company, hs:doc.hs, hsDesc:doc.desc, status:doc.status, date:doc.date, bm:doc.bk, pdri:'0%', nilai:doc.nilai, netto:'—' });
+}
+
+// PIB Filter handlers
+document.getElementById('pib-filter-btn').addEventListener('click', function() {
+    var filter = document.getElementById('pib-status-filter').value;
+    var search = document.getElementById('pib-search').value;
+    populatePIBTable(filter, search);
+});
+document.getElementById('pib-search').addEventListener('input', function() {
+    var filter = document.getElementById('pib-status-filter').value;
+    populatePIBTable(filter, this.value);
+});
+
+// PEB Filter handlers
+document.getElementById('peb-filter-btn').addEventListener('click', function() {
+    var filter = document.getElementById('peb-status-filter').value;
+    var search = document.getElementById('peb-search').value;
+    populatePEBTable(filter, search);
+});
+document.getElementById('peb-search').addEventListener('input', function() {
+    var filter = document.getElementById('peb-status-filter').value;
+    populatePEBTable(filter, this.value);
+});
+
+// PIB/PEB page button handlers
+document.querySelector('.btn-new-pib').addEventListener('click', function() { showUploadModal(); });
+document.querySelector('.btn-new-peb').addEventListener('click', function() { showUploadModal(); });
+document.querySelector('.btn-export-pib').addEventListener('click', function() { showToast('📊 Mengexport 856 dokumen PIB ke CSV...', 'info'); setTimeout(function() { showToast('✅ File PIB_Export_Mei2026.csv berhasil diunduh', 'success'); }, 1500); });
+document.querySelector('.btn-export-peb').addEventListener('click', function() { showToast('📊 Mengexport 391 dokumen PEB ke CSV...', 'info'); setTimeout(function() { showToast('✅ File PEB_Export_Mei2026.csv berhasil diunduh', 'success'); }, 1500); });
+
+// CEISA 4.0 & other sidebar clicks
+document.querySelectorAll('.nav-item:not([data-page]):not(a)').forEach(item => {
+    item.addEventListener('click', () => {
+        const text = item.querySelector('.nav-text')?.textContent;
+        document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+        if (text === 'CEISA 4.0') showToast('🔗 Koneksi CEISA 4.0 aktif — Semua dokumen dapat disubmit real-time', 'success');
+        else if (text === 'Pengaturan') showToast('⚙️ Pengaturan Sistem', 'info');
+    });
+});
+
+// Compliance page buttons
+document.getElementById('btn-run-compliance').addEventListener('click', function() {
+    showToast('🔍 Menjalankan compliance check untuk semua dokumen...', 'info');
+    setTimeout(function() { showToast('✅ Compliance check selesai — 98.5% kepatuhan, 18 dokumen perlu review', 'success'); }, 2500);
+});
+document.getElementById('btn-compliance-export').addEventListener('click', function() {
+    showToast('📊 Mengexport laporan compliance...', 'info');
+    setTimeout(function() { showToast('✅ File Compliance_Report_Mei2026.pdf berhasil diunduh', 'success'); }, 1500);
+});
+
+// Laporan page buttons
+document.getElementById('btn-laporan-generate').addEventListener('click', function() {
+    showToast('🔄 Generating laporan analytics Mei 2026...', 'info');
+    setTimeout(function() { showToast('✅ Laporan analytics berhasil di-generate', 'success'); }, 2000);
+});
+document.getElementById('btn-laporan-pdf').addEventListener('click', function() {
+    showToast('📄 Mengexport laporan ke PDF...', 'info');
+    setTimeout(function() { showToast('✅ File Laporan_Analytics_Mei2026.pdf berhasil diunduh', 'success'); }, 1500);
+});
+
+// ===== Quick Actions =====
+document.querySelectorAll('.quick-action').forEach(action => {
+    const text = action.querySelector('.qa-text')?.textContent;
+    if (text?.includes('Upload')) {
+        action.onclick = () => showUploadModal();
+    } else if (text?.includes('Tarif')) {
+        action.onclick = () => showToast('🧮 Kalkulator Tarif Bea Masuk — Fitur segera hadir', 'warning');
+    } else if (text?.includes('Compliance')) {
+        action.onclick = () => {
+            showToast('🛡️ Menjalankan compliance check...', 'info');
+            setTimeout(() => showToast('✅ Compliance check selesai — 98.5% kepatuhan, 3 dokumen perlu update lartas', 'success'), 2000);
+        };
+    }
+});
+
+// ===== AI Insights Click =====
+document.querySelectorAll('.insight-item').forEach(item => {
+    item.style.cursor = 'pointer';
+    item.style.transition = 'all 0.2s';
+    item.addEventListener('mouseenter', () => { item.style.background = 'var(--bg-glass)'; item.style.borderRadius = '8px'; item.style.padding = '12px'; item.style.margin = '0 -12px'; });
+    item.addEventListener('mouseleave', () => { item.style.background = ''; item.style.padding = '12px 0'; item.style.margin = '0'; });
+    item.addEventListener('click', () => {
+        const strong = item.querySelector('strong')?.textContent;
+        if (strong?.includes('Optimasi')) showToast('💰 Membuka analisis FTA RCEP untuk 3 dokumen PIB...', 'info');
+        else if (strong?.includes('Regulasi')) showToast('⚠️ Membuka update regulasi lartas HS 8471.xx...', 'warning');
+        else if (strong?.includes('Tren')) showToast('📊 Membuka laporan tren dokumen PIB bulan ini...', 'info');
+    });
+});
+
+// ===== Lihat Semua Button =====
+document.querySelector('.card-header .btn-action.secondary')?.addEventListener('click', () => {
+    showToast('📄 Menampilkan semua 1,247 dokumen...', 'info');
+});
+
+// ===== Animate Chart Bars on Load =====
+document.querySelectorAll('.chart-bar').forEach((bar, i) => {
+    const h = bar.style.height;
+    bar.style.height = '0';
+    bar.style.cursor = 'pointer';
+    bar.setAttribute('title', `${Math.floor(20 + Math.random() * 60)} dokumen`);
+    setTimeout(() => { bar.style.transition = 'height 0.6s cubic-bezier(0.4,0,0.2,1)'; bar.style.height = h; }, 300 + i * 100);
+});
+
+// Chart bar tooltips
+document.querySelectorAll('.chart-bar').forEach(bar => {
+    bar.addEventListener('mouseenter', () => { bar.style.background = 'linear-gradient(to top,var(--primary),rgba(0,102,255,0.6))'; });
+    bar.addEventListener('mouseleave', () => { bar.style.background = ''; });
+});
+
+// ===== Stat Card Click =====
+document.querySelectorAll('.stat-card').forEach(card => {
+    card.style.cursor = 'pointer';
+    card.addEventListener('click', () => {
+        const label = card.querySelector('.stat-label')?.textContent;
+        if (label?.includes('Total')) showToast('📄 Total 1,247 dokumen bulan ini — PIB: 856, PEB: 391', 'info');
+        else if (label?.includes('PIB')) showToast('📥 856 Dokumen PIB — 820 approved, 23 pending, 13 rejected', 'info');
+        else if (label?.includes('Compliance')) showToast('✅ Compliance Rate 98.5% — Meningkat 2.1% dari bulan lalu', 'success');
+        else if (label?.includes('CEISA')) showToast('⏳ 23 dokumen menunggu approval CEISA 4.0', 'warning');
+    });
+});
+
+// ===== Welcome Message Update =====
+(function() {
+    const hour = new Date().getHours();
+    const greeting = hour < 12 ? 'Selamat Pagi' : hour < 17 ? 'Selamat Siang' : 'Selamat Malam';
+    const h1 = document.querySelector('.welcome-bar h1');
+    if (h1) h1.innerHTML = `${greeting}, Admin 👋<span id="today-date">${new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span>`;
+})();
+
+// ===== Periodic Live Updates =====
+setInterval(() => {
+    // Randomly update a stat card value slightly
+    const statValues = document.querySelectorAll('.stat-value');
+    if (statValues.length > 0) {
+        const target = statValues[0]; // Total Dokumen
+        const current = parseInt(target.textContent.replace(/,/g, ''));
+        if (Math.random() > 0.5 && current) {
+            target.textContent = (current + 1).toLocaleString('en-US');
+        }
+    }
+}, 30000);
+</script>
+</body>
+</html>

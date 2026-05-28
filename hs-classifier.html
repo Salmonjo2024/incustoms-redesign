@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HS Code Classifier — InCustoms AI | Terintegrasi CEISA 4.0</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+        :root{
+            --primary:#00d4ff;--primary-dark:#0066ff;--primary-glow:rgba(0,212,255,0.12);
+            --bg-deep:#060b18;--bg-primary:#0a1628;--bg-secondary:#0f1d32;
+            --bg-card:rgba(15,29,50,0.6);--bg-glass:rgba(255,255,255,0.03);
+            --text-primary:#f0f4f8;--text-secondary:#94a3b8;--text-muted:#64748b;
+            --border-subtle:rgba(255,255,255,0.06);--border-glass:rgba(255,255,255,0.1);
+            --success:#10b981;--warning:#f59e0b;--error:#ef4444;--accent:#7c3aed;
+        }
+        html{font-size:15px;-webkit-font-smoothing:antialiased}
+        body{font-family:'Inter',sans-serif;background:var(--bg-deep);color:var(--text-primary);line-height:1.5;min-height:100vh}
+        a{color:inherit;text-decoration:none}
+        button{cursor:pointer;border:none;background:none;font-family:inherit;color:inherit}
+
+        /* TOPBAR */
+        .topbar{
+            display:flex;align-items:center;justify-content:space-between;
+            padding:0 28px;height:64px;border-bottom:1px solid var(--border-subtle);
+            background:rgba(6,11,24,0.85);backdrop-filter:blur(16px);position:sticky;top:0;z-index:50;
+        }
+        .topbar-left{display:flex;align-items:center;gap:16px}
+        .logo-link{display:flex;align-items:center;gap:10px}
+        .logo-text{font-size:1.1rem;font-weight:700}
+        .logo-ai{background:linear-gradient(135deg,var(--primary),var(--primary-dark));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+        .topbar-divider{width:1px;height:24px;background:var(--border-subtle)}
+        .page-title{font-size:0.9rem;font-weight:600;color:var(--text-secondary)}
+        .topbar-right{display:flex;align-items:center;gap:12px}
+        .btn-back{
+            display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;
+            font-size:0.8rem;font-weight:500;color:var(--text-muted);
+            border:1px solid var(--border-subtle);transition:all 0.2s;
+        }
+        .btn-back:hover{border-color:var(--border-glass);color:var(--text-primary)}
+        .user-avatar{
+            width:34px;height:34px;border-radius:50%;
+            background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+            display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;
+        }
+
+        /* MAIN CONTENT */
+        .main{max-width:1200px;margin:0 auto;padding:28px 24px;display:grid;grid-template-columns:1fr 380px;gap:24px}
+
+        /* CARDS */
+        .card{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:12px;padding:24px;margin-bottom:20px}
+        .card-title{font-size:0.95rem;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+
+        /* INPUT SECTION */
+        .input-section textarea{
+            width:100%;min-height:120px;padding:16px;background:var(--bg-glass);
+            border:1px solid var(--border-subtle);border-radius:10px;color:var(--text-primary);
+            font-family:'Inter',sans-serif;font-size:0.9rem;resize:vertical;outline:none;
+            transition:border-color 0.2s;line-height:1.6;
+        }
+        .input-section textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(0,212,255,0.08)}
+        .input-section textarea::placeholder{color:var(--text-muted)}
+
+        /* Example chips */
+        .chips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+        .chip{
+            padding:6px 14px;border-radius:20px;font-size:0.75rem;font-weight:500;
+            background:var(--bg-glass);border:1px solid var(--border-subtle);
+            color:var(--text-muted);cursor:pointer;transition:all 0.2s;
+        }
+        .chip:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-glow)}
+        .chip.active{border-color:var(--primary);color:var(--primary);background:var(--primary-glow)}
+
+        /* File upload */
+        .upload-zone{
+            border:2px dashed var(--border-glass);border-radius:10px;padding:24px;
+            text-align:center;cursor:pointer;transition:all 0.3s;margin:16px 0;
+        }
+        .upload-zone:hover,.upload-zone.dragover{border-color:var(--primary);background:var(--primary-glow)}
+        .upload-zone svg{margin:0 auto 8px;color:var(--text-muted)}
+        .upload-zone p{font-size:0.8rem;color:var(--text-muted)}
+        .upload-zone p strong{color:var(--primary)}
+
+        /* Submit button */
+        .btn-classify{
+            width:100%;padding:14px;border:none;border-radius:10px;
+            background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+            color:white;font-size:0.95rem;font-weight:600;cursor:pointer;
+            transition:all 0.3s;display:flex;align-items:center;justify-content:center;gap:8px;
+        }
+        .btn-classify:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(0,212,255,0.3)}
+        .btn-classify:disabled{opacity:0.6;pointer-events:none}
+        .btn-classify.loading{pointer-events:none}
+
+        /* PROCESSING STATE */
+        .processing-state{display:none;text-align:center;padding:40px 20px}
+        .processing-state.active{display:block}
+        .processing-spinner{
+            width:60px;height:60px;border:3px solid var(--border-subtle);
+            border-top-color:var(--primary);border-radius:50%;margin:0 auto 16px;
+            animation:spin 1s linear infinite;
+        }
+        @keyframes spin{to{transform:rotate(360deg)}}
+        .processing-text{font-size:0.9rem;color:var(--text-secondary)}
+        .processing-typing{display:inline-block;overflow:hidden;border-right:2px solid var(--primary);white-space:nowrap;animation:typing 2s steps(30) infinite,blink 0.8s step-end infinite}
+        @keyframes typing{0%{width:0}50%{width:100%}100%{width:0}}
+        @keyframes blink{50%{border-color:transparent}}
+
+        /* RESULTS */
+        .results-section{display:none}
+        .results-section.active{display:block;animation:fadeUp 0.5s ease}
+        @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+        /* HS Code result */
+        .hs-result{
+            text-align:center;padding:32px;background:linear-gradient(135deg,rgba(0,212,255,0.05),rgba(0,102,255,0.05));
+            border:1px solid rgba(0,212,255,0.2);border-radius:14px;margin-bottom:20px;
+        }
+        .hs-result-label{font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px}
+        .hs-result-code{
+            font-family:'JetBrains Mono',monospace;font-size:2.8rem;font-weight:700;
+            background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+            -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+            margin-bottom:4px;letter-spacing:0.03em;
+        }
+        .hs-result-name{font-size:0.9rem;color:var(--text-secondary)}
+        .copy-btn{
+            margin-top:12px;padding:6px 16px;border-radius:6px;font-size:0.75rem;font-weight:600;
+            background:var(--bg-glass);border:1px solid var(--border-subtle);
+            color:var(--text-muted);cursor:pointer;transition:all 0.2s;
+        }
+        .copy-btn:hover{border-color:var(--primary);color:var(--primary)}
+        .copy-btn.copied{background:rgba(16,185,129,0.1);color:var(--success);border-color:var(--success)}
+
+        /* Confidence meter */
+        .confidence{margin-bottom:20px}
+        .confidence-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+        .confidence-label{font-size:0.8rem;color:var(--text-secondary)}
+        .confidence-value{font-size:1rem;font-weight:700;color:var(--success)}
+        .confidence-bar{height:8px;border-radius:4px;background:var(--border-subtle);overflow:hidden}
+        .confidence-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--primary),var(--success));transition:width 1s cubic-bezier(0.4,0,0.2,1);width:0}
+
+        /* Classification tree */
+        .class-tree{margin-bottom:20px}
+        .tree-item{
+            display:flex;align-items:flex-start;gap:10px;padding:10px 14px;
+            border-left:2px solid var(--border-subtle);margin-left:8px;position:relative;
+            opacity:0;transform:translateX(-10px);transition:all 0.4s;
+        }
+        .tree-item.visible{opacity:1;transform:translateX(0)}
+        .tree-item:last-child{border-left-color:var(--primary)}
+        .tree-item::before{
+            content:'';position:absolute;left:-2px;top:0;width:2px;height:16px;
+            background:var(--border-subtle);
+        }
+        .tree-level{
+            font-size:0.65rem;font-weight:700;padding:2px 8px;border-radius:4px;
+            background:var(--primary-glow);color:var(--primary);flex-shrink:0;min-width:70px;text-align:center;
+        }
+        .tree-text{font-size:0.8rem;color:var(--text-secondary)}
+        .tree-text strong{color:var(--text-primary)}
+
+        /* Tariff info */
+        .tariff-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+        .tariff-item{
+            padding:16px;background:var(--bg-glass);border:1px solid var(--border-subtle);
+            border-radius:10px;text-align:center;
+        }
+        .tariff-label{font-size:0.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em}
+        .tariff-value{font-size:1.3rem;font-weight:800;margin-top:4px}
+        .tariff-value.blue{color:var(--primary)}
+        .tariff-value.green{color:var(--success)}
+        .tariff-value.orange{color:var(--warning)}
+
+        /* Alternatives */
+        .alt-item{
+            display:flex;align-items:center;justify-content:space-between;padding:12px 14px;
+            border:1px solid var(--border-subtle);border-radius:8px;margin-bottom:8px;
+            cursor:pointer;transition:all 0.2s;
+        }
+        .alt-item:hover{border-color:rgba(0,212,255,0.2);background:var(--bg-glass)}
+        .alt-code{font-family:'JetBrains Mono',monospace;font-size:0.85rem;font-weight:600;color:var(--primary)}
+        .alt-name{font-size:0.8rem;color:var(--text-secondary);margin-left:12px;flex:1}
+        .alt-confidence{font-size:0.75rem;font-weight:600;padding:3px 10px;border-radius:6px}
+        .alt-confidence.high{background:rgba(16,185,129,0.1);color:var(--success)}
+        .alt-confidence.medium{background:rgba(245,158,11,0.1);color:var(--warning)}
+
+        /* RIGHT PANEL */
+        .history-item{
+            display:flex;align-items:center;justify-content:space-between;padding:10px 12px;
+            border-radius:8px;margin-bottom:6px;cursor:pointer;transition:all 0.15s;
+            border:1px solid transparent;
+        }
+        .history-item:hover{background:var(--bg-glass);border-color:var(--border-subtle)}
+        .history-left{display:flex;align-items:center;gap:10px}
+        .history-code{font-family:'JetBrains Mono',monospace;font-size:0.8rem;font-weight:600;color:var(--primary)}
+        .history-name{font-size:0.75rem;color:var(--text-secondary)}
+        .history-date{font-size:0.65rem;color:var(--text-muted)}
+
+        .info-block{padding:12px 14px;background:var(--bg-glass);border:1px solid var(--border-subtle);border-radius:8px;margin-bottom:10px}
+        .info-block h4{font-size:0.8rem;font-weight:600;margin-bottom:6px;color:var(--text-primary)}
+        .info-block p{font-size:0.75rem;color:var(--text-muted);line-height:1.6}
+        .info-block a{color:var(--primary)}
+
+        /* INSW Integration */
+        .insw-panel{position:relative;overflow:hidden}
+        .insw-panel::before{
+            content:'';position:absolute;top:0;left:0;right:0;height:3px;
+            background:linear-gradient(90deg,#c41e3a,#fff,#c41e3a);opacity:0.8;
+        }
+        .insw-logo-row{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+        .insw-logo-badge{
+            padding:3px 8px;border-radius:4px;font-size:0.6rem;font-weight:700;
+            background:rgba(196,30,58,0.15);color:#e54666;text-transform:uppercase;letter-spacing:0.05em;
+        }
+        .insw-search-box{display:flex;gap:8px;margin-bottom:12px}
+        .insw-search-input{
+            flex:1;padding:10px 14px;background:var(--bg-glass);border:1px solid var(--border-subtle);
+            border-radius:8px;color:var(--text-primary);font-family:'Inter',sans-serif;
+            font-size:0.85rem;outline:none;transition:border-color 0.2s;
+        }
+        .insw-search-input:focus{border-color:#e54666;box-shadow:0 0 0 3px rgba(196,30,58,0.1)}
+        .insw-search-input::placeholder{color:var(--text-muted)}
+        .btn-insw{
+            padding:10px 16px;border-radius:8px;font-size:0.8rem;font-weight:600;
+            background:linear-gradient(135deg,#c41e3a,#e54666);color:white;
+            border:none;cursor:pointer;transition:all 0.2s;white-space:nowrap;
+        }
+        .btn-insw:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(196,30,58,0.3)}
+        .insw-search-tabs{display:flex;gap:4px;margin-bottom:12px}
+        .insw-tab{
+            padding:5px 12px;border-radius:6px;font-size:0.7rem;font-weight:600;
+            background:var(--bg-glass);border:1px solid var(--border-subtle);
+            color:var(--text-muted);cursor:pointer;transition:all 0.2s;
+        }
+        .insw-tab.active{background:rgba(196,30,58,0.1);color:#e54666;border-color:rgba(196,30,58,0.3)}
+        .insw-tab:hover{color:var(--text-primary)}
+        .insw-info{font-size:0.72rem;color:var(--text-muted);line-height:1.5;padding:8px 0;border-top:1px solid var(--border-subtle)}
+        .insw-info a{color:#e54666}
+
+        /* Verify button in results */
+        .btn-verify-insw{
+            display:inline-flex;align-items:center;gap:6px;margin-top:8px;margin-left:8px;
+            padding:6px 16px;border-radius:6px;font-size:0.75rem;font-weight:600;
+            background:rgba(196,30,58,0.1);border:1px solid rgba(196,30,58,0.3);
+            color:#e54666;cursor:pointer;transition:all 0.2s;
+        }
+        .btn-verify-insw:hover{background:rgba(196,30,58,0.2);transform:translateY(-1px)}
+
+        /* Alt item INSW link */
+        .alt-insw{
+            font-size:0.65rem;color:#e54666;font-weight:600;padding:3px 8px;
+            border:1px solid rgba(196,30,58,0.2);border-radius:4px;cursor:pointer;
+            transition:all 0.15s;margin-left:6px;white-space:nowrap;
+        }
+        .alt-insw:hover{background:rgba(196,30,58,0.1)}
+
+        @media(max-width:900px){
+            .main{grid-template-columns:1fr}
+            .tariff-grid{grid-template-columns:repeat(3,1fr)}
+        }
+        @media(max-width:600px){
+            .main{padding:16px}
+            .topbar{padding:0 16px}
+            .hs-result-code{font-size:2rem}
+            .tariff-grid{grid-template-columns:1fr}
+        }
+    </style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+    <div class="topbar-left">
+        <a href="index.html" class="logo-link">
+            <svg width="28" height="28" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="url(#hlg)"/><path d="M8 16L14 10L20 16L14 22L8 16Z" fill="#fff" opacity="0.9"/><path d="M14 16L20 10L26 16L20 22L14 16Z" fill="#fff" opacity="0.6"/><defs><linearGradient id="hlg" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#00d4ff"/><stop offset="1" stop-color="#0066ff"/></linearGradient></defs></svg>
+            <span class="logo-text">InCustoms<span class="logo-ai">AI</span></span>
+        </a>
+        <div class="topbar-divider"></div>
+        <span class="page-title">HS Code Classifier</span>
+    </div>
+    <div class="topbar-right">
+        <a href="dashboard.html" class="btn-back">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M10 12L6 8l4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Dashboard
+        </a>
+        <div class="user-avatar">AS</div>
+    </div>
+</header>
+
+<main class="main">
+    <!-- LEFT COLUMN -->
+    <div class="left-column">
+        <!-- Input -->
+        <div class="card input-section">
+            <h3 class="card-title">🔍 Deskripsi Produk</h3>
+            <textarea id="product-input" placeholder="Masukkan deskripsi produk untuk klasifikasi HS Code otomatis...&#10;&#10;Contoh: Laptop komputer portabel dengan layar 15 inci, prosesor Intel Core i7, RAM 16GB, SSD 512GB&#10;&#10;Hasil klasifikasi dapat langsung digunakan untuk pengisian dokumen PIB/PEB di CEISA 4.0"></textarea>
+            <div class="chips" id="chips">
+                <span class="chip" data-text="Laptop komputer portabel dengan layar 15 inci, prosesor Intel Core i7, RAM 16GB, SSD 512GB">💻 Laptop</span>
+                <span class="chip" data-text="Baju kaos pria bahan katun 100%, warna polos, ukuran M-XL, untuk dewasa">👕 Baju Katun</span>
+                <span class="chip" data-text="Spare part mobil berupa kampas rem cakram depan untuk Toyota Avanza tahun 2020-2025">🔧 Spare Part Mobil</span>
+                <span class="chip" data-text="Biji kopi robusta mentah, belum disangrai, grade A, asal Lampung, kemasan karung 60kg">☕ Kopi Robusta</span>
+                <span class="chip" data-text="Smartphone Android layar 6.5 inci AMOLED, kamera 108MP, baterai 5000mAh, RAM 8GB">📱 Smartphone</span>
+            </div>
+            <div class="upload-zone" id="upload-zone">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17,8 12,3 7,8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <p><strong>Drag & drop</strong> invoice atau dokumen di sini</p>
+                <p>atau klik untuk upload (PDF, PNG, JPG)</p>
+            </div>
+            <button class="btn-classify" id="btn-classify" onclick="classify()">
+                <span>🤖 Klasifikasi Sekarang</span>
+            </button>
+        </div>
+
+        <!-- Processing State -->
+        <div class="processing-state" id="processing">
+            <div class="processing-spinner"></div>
+            <p class="processing-text">AI InCustoms sedang menganalisis produk...</p>
+            <p style="font-size:0.75rem;color:var(--text-muted);margin-top:8px">Mengklasifikasi berdasarkan BTKI 2025 — Terintegrasi CEISA 4.0</p>
+        </div>
+
+        <!-- Results -->
+        <div class="results-section" id="results">
+            <div class="hs-result">
+                <div class="hs-result-label">Kode HS yang Direkomendasikan</div>
+                <div class="hs-result-code" id="result-code">8471.30.10</div>
+                <div class="hs-result-name" id="result-name">Mesin Pengolah Data Portabel (Laptop)</div>
+                <button class="copy-btn" id="copy-btn" onclick="copyCode()">📋 Salin Kode</button>
+                <button class="btn-verify-insw" id="btn-verify-insw" onclick="openINSW(document.getElementById('result-code').textContent)">🔗 Verifikasi di INSW</button>
+            </div>
+
+            <div class="card confidence">
+                <div class="confidence-header">
+                    <span class="confidence-label">Tingkat Kepercayaan AI</span>
+                    <span class="confidence-value" id="conf-value">97.8%</span>
+                </div>
+                <div class="confidence-bar"><div class="confidence-fill" id="conf-fill"></div></div>
+            </div>
+
+            <div class="card class-tree">
+                <h3 class="card-title">📂 Pohon Klasifikasi</h3>
+                <div class="tree-item" data-delay="0"><span class="tree-level">Section XVI</span><span class="tree-text"><strong>Mesin dan Peralatan Mekanis;</strong> Perlengkapan Elektris</span></div>
+                <div class="tree-item" data-delay="100"><span class="tree-level">Chapter 84</span><span class="tree-text"><strong>Reaktor Nuklir, Boiler,</strong> Mesin dan Peralatan Mekanis</span></div>
+                <div class="tree-item" data-delay="200"><span class="tree-level">Heading 8471</span><span class="tree-text"><strong>Mesin Pengolah Data Otomatis</strong> dan Unit-unitnya</span></div>
+                <div class="tree-item" data-delay="300"><span class="tree-level">Sub 8471.30</span><span class="tree-text"><strong>Mesin Pengolah Data Portabel,</strong> berat ≤ 10 kg</span></div>
+                <div class="tree-item" data-delay="400"><span class="tree-level">Full Code</span><span class="tree-text"><strong>8471.30.10</strong> — Laptop / Notebook</span></div>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">💰 Informasi Tarif</h3>
+                <div class="tariff-grid">
+                    <div class="tariff-item"><span class="tariff-label">Bea Masuk</span><div class="tariff-value blue">0%</div></div>
+                    <div class="tariff-item"><span class="tariff-label">PPN</span><div class="tariff-value green">11%</div></div>
+                    <div class="tariff-item"><span class="tariff-label">PPh 22</span><div class="tariff-value orange">2.5%</div></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">🔄 Alternatif Lain</h3>
+                <div class="alt-item"><span class="alt-code">8471.30.90</span><span class="alt-name">Mesin Pengolah Data Portabel Lainnya</span><span class="alt-confidence high">82.3%</span><span class="alt-insw" onclick="event.stopPropagation();openINSW('8471.30.90')">INSW ↗</span></div>
+                <div class="alt-item"><span class="alt-code">8471.41.00</span><span class="alt-name">Mesin Pengolah Data Lainnya, Mengandung CPU</span><span class="alt-confidence medium">45.1%</span><span class="alt-insw" onclick="event.stopPropagation();openINSW('8471.41.00')">INSW ↗</span></div>
+                <div class="alt-item"><span class="alt-code">8528.52.00</span><span class="alt-name">Monitor, Mampu Disambung Langsung</span><span class="alt-confidence medium">12.6%</span><span class="alt-insw" onclick="event.stopPropagation();openINSW('8528.52.00')">INSW ↗</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="right-column">
+        <!-- INSW Search Panel -->
+        <div class="card insw-panel">
+            <div class="insw-logo-row">
+                <h3 class="card-title" style="margin-bottom:0">🇮🇩 Pencarian INSW</h3>
+                <span class="insw-logo-badge">Resmi</span>
+            </div>
+            <p style="font-size:0.78rem;color:var(--text-secondary);margin-bottom:14px;line-height:1.5">Cari data HS Code langsung dari portal <strong>Indonesia National Single Window</strong> (INTR).</p>
+            <div class="insw-search-tabs">
+                <button class="insw-tab active" onclick="setINSWType('hs',this)">HS Code</button>
+                <button class="insw-tab" onclick="setINSWType('desc',this)">Deskripsi</button>
+                <button class="insw-tab" onclick="setINSWType('lartas',this)">Lartas</button>
+            </div>
+            <div class="insw-search-box">
+                <input type="text" class="insw-search-input" id="insw-search" placeholder="Masukkan kode HS atau kata kunci..." onkeydown="if(event.key==='Enter')searchINSW()">
+                <button class="btn-insw" onclick="searchINSW()">Cari ↗</button>
+            </div>
+            <div class="insw-info">
+                🔗 Pencarian akan membuka <a href="https://insw.go.id/intr" target="_blank" rel="noopener">insw.go.id/intr</a> di tab baru. Data tarif resmi dari DJBC & Kemendag RI.
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 class="card-title">🕐 Riwayat Klasifikasi</h3>
+            <div class="history-item" onclick="loadHistory('8471.30.10','Laptop','97.8')"><div class="history-left"><span class="history-code">8471.30.10</span><span class="history-name">Laptop</span></div><span class="history-date">Hari ini</span></div>
+            <div class="history-item" onclick="loadHistory('6109.10.00','Baju Kaos Katun','95.2')"><div class="history-left"><span class="history-code">6109.10.00</span><span class="history-name">Baju Kaos Katun</span></div><span class="history-date">Kemarin</span></div>
+            <div class="history-item" onclick="loadHistory('8703.23.60','Spare Part Rem','91.7')"><div class="history-left"><span class="history-code">8703.23.60</span><span class="history-name">Spare Part Rem</span></div><span class="history-date">24 Mei</span></div>
+            <div class="history-item" onclick="loadHistory('0901.11.00','Kopi Robusta','99.1')"><div class="history-left"><span class="history-code">0901.11.00</span><span class="history-name">Kopi Robusta</span></div><span class="history-date">23 Mei</span></div>
+            <div class="history-item" onclick="loadHistory('8517.12.00','Smartphone','96.4')"><div class="history-left"><span class="history-code">8517.12.00</span><span class="history-name">Smartphone</span></div><span class="history-date">22 Mei</span></div>
+        </div>
+
+        <div class="card">
+            <h3 class="card-title">📋 Referensi BTKI</h3>
+            <div class="info-block">
+                <h4>BTKI 2025</h4>
+                <p>Buku Tarif Kepabeanan Indonesia edisi 2025, berlaku sejak 1 Januari 2025. Mengacu pada HS Convention 2022.</p>
+            </div>
+            <div class="info-block">
+                <h4>Sumber Data</h4>
+                <p>Klasifikasi menggunakan database resmi DJBC. Verifikasi selalu melalui <a href="https://insw.go.id/intr" target="_blank">INSW INTR →</a></p>
+            </div>
+            <div class="info-block">
+                <h4>🔗 Portal Resmi</h4>
+                <p style="display:flex;flex-direction:column;gap:4px">
+                    <a href="https://insw.go.id/intr" target="_blank" rel="noopener">INSW — Indonesia NTR ↗</a>
+                    <a href="https://www.beacukai.go.id/btki" target="_blank" rel="noopener">DJBC — BTKI Online ↗</a>
+                </p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 class="card-title">⚖️ Regulasi Terkait</h3>
+            <div class="info-block">
+                <h4>PMK No. 96/2023</h4>
+                <p>Tentang Ketentuan Kepabeanan di Bidang Impor. Berlaku untuk semua klasifikasi tarif.</p>
+            </div>
+            <div class="info-block">
+                <h4>Permendag No. 36/2023</h4>
+                <p>Tentang Kebijakan dan Pengaturan Impor. Mengatur lartas untuk kategori tertentu.</p>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+// Example product data for different chips
+const examples={
+    'Laptop komputer portabel dengan layar 15 inci, prosesor Intel Core i7, RAM 16GB, SSD 512GB':{
+        code:'8471.30.10',name:'Mesin Pengolah Data Portabel (Laptop)',confidence:97.8,
+        tree:[{level:'Section XVI',text:'<strong>Mesin dan Peralatan Mekanis;</strong> Perlengkapan Elektris'},
+              {level:'Chapter 84',text:'<strong>Reaktor Nuklir, Boiler,</strong> Mesin dan Peralatan Mekanis'},
+              {level:'Heading 8471',text:'<strong>Mesin Pengolah Data Otomatis</strong> dan Unit-unitnya'},
+              {level:'Sub 8471.30',text:'<strong>Mesin Pengolah Data Portabel,</strong> berat ≤ 10 kg'},
+              {level:'Full Code',text:'<strong>8471.30.10</strong> — Laptop / Notebook'}],
+        tariff:{bm:'0%',ppn:'11%',pph:'2.5%'},
+        alts:[{code:'8471.30.90',name:'Mesin Pengolah Data Portabel Lainnya',conf:'82.3%',level:'high'},
+              {code:'8471.41.00',name:'Mesin Pengolah Data Lainnya',conf:'45.1%',level:'medium'}]
+    },
+    'Baju kaos pria bahan katun 100%, warna polos, ukuran M-XL, untuk dewasa':{
+        code:'6109.10.00',name:'T-shirt, Singlet dari Katun (Rajutan)',confidence:95.2,
+        tree:[{level:'Section XI',text:'<strong>Tekstil dan Barang Tekstil</strong>'},
+              {level:'Chapter 61',text:'<strong>Pakaian dan Aksesori Pakaian,</strong> Rajutan'},
+              {level:'Heading 6109',text:'<strong>T-shirt, Singlet</strong> dan Pakaian Dalam Lainnya'},
+              {level:'Sub 6109.10',text:'<strong>Dari Katun</strong>'},
+              {level:'Full Code',text:'<strong>6109.10.00</strong> — Kaos Katun Rajut'}],
+        tariff:{bm:'15%',ppn:'11%',pph:'7.5%'},
+        alts:[{code:'6109.90.00',name:'T-shirt dari Bahan Tekstil Lainnya',conf:'67.4%',level:'medium'},
+              {code:'6105.10.00',name:'Kemeja Pria Rajutan Katun',conf:'23.8%',level:'medium'}]
+    },
+    'Spare part mobil berupa kampas rem cakram depan untuk Toyota Avanza tahun 2020-2025':{
+        code:'6813.81.00',name:'Kampas Rem (Brake Lining/Pad)',confidence:93.5,
+        tree:[{level:'Section XIII',text:'<strong>Barang dari Batu, Keramik, Kaca</strong>'},
+              {level:'Chapter 68',text:'<strong>Barang dari Batu,</strong> Semen, Asbes'},
+              {level:'Heading 6813',text:'<strong>Bahan Gesek</strong> dan Barang daripadanya'},
+              {level:'Sub 6813.81',text:'<strong>Kampas Rem</strong> dan Lining'},
+              {level:'Full Code',text:'<strong>6813.81.00</strong> — Brake Pads/Lining'}],
+        tariff:{bm:'10%',ppn:'11%',pph:'2.5%'},
+        alts:[{code:'8708.30.10',name:'Rem dan Bagiannya untuk Kendaraan',conf:'78.1%',level:'high'},
+              {code:'6813.89.00',name:'Bahan Gesek Lainnya',conf:'34.2%',level:'medium'}]
+    },
+    'Biji kopi robusta mentah, belum disangrai, grade A, asal Lampung, kemasan karung 60kg':{
+        code:'0901.11.00',name:'Kopi, Belum Disangrai, Belum Dihilangkan Kafeinnya',confidence:99.1,
+        tree:[{level:'Section II',text:'<strong>Produk Nabati</strong>'},
+              {level:'Chapter 09',text:'<strong>Kopi, Teh, Mate</strong> dan Rempah-rempah'},
+              {level:'Heading 0901',text:'<strong>Kopi,</strong> Disangrai atau Tidak'},
+              {level:'Sub 0901.11',text:'<strong>Belum Disangrai,</strong> Belum Dihilangkan Kafeinnya'},
+              {level:'Full Code',text:'<strong>0901.11.00</strong> — Biji Kopi Mentah'}],
+        tariff:{bm:'5%',ppn:'11%',pph:'2.5%'},
+        alts:[{code:'0901.12.00',name:'Kopi Belum Sangrai, Tanpa Kafein',conf:'45.0%',level:'medium'},
+              {code:'0901.21.00',name:'Kopi Sudah Disangrai',conf:'12.3%',level:'medium'}]
+    },
+    'Smartphone Android layar 6.5 inci AMOLED, kamera 108MP, baterai 5000mAh, RAM 8GB':{
+        code:'8517.12.00',name:'Telepon untuk Jaringan Seluler (Smartphone)',confidence:96.4,
+        tree:[{level:'Section XVI',text:'<strong>Mesin dan Peralatan Mekanis;</strong> Perlengkapan Elektris'},
+              {level:'Chapter 85',text:'<strong>Mesin dan Peralatan Listrik</strong>'},
+              {level:'Heading 8517',text:'<strong>Aparatus Telepon</strong> dan Telekomunikasi Lainnya'},
+              {level:'Sub 8517.12',text:'<strong>Telepon untuk Jaringan Seluler</strong>'},
+              {level:'Full Code',text:'<strong>8517.12.00</strong> — Smartphone'}],
+        tariff:{bm:'0%',ppn:'11%',pph:'2.5%'},
+        alts:[{code:'8517.18.00',name:'Aparatus Telepon Lainnya',conf:'54.2%',level:'medium'},
+              {code:'8471.30.10',name:'Mesin Pengolah Data Portabel',conf:'8.7%',level:'medium'}]
+    }
+};
+
+let currentData=null;
+let inswSearchType='hs';
+
+// === INSW Integration ===
+function openINSW(code){
+    // Clean HS code - remove dots
+    const cleanCode=code.replace(/\./g,'');
+    const url='https://insw.go.id/intr';
+    window.open(url,'_blank','noopener');
+    // Show toast notification
+    showToast('🔗 Portal INSW dibuka — cari kode: '+code);
+}
+
+function setINSWType(type,btn){
+    inswSearchType=type;
+    document.querySelectorAll('.insw-tab').forEach(t=>t.classList.remove('active'));
+    btn.classList.add('active');
+    const input=document.getElementById('insw-search');
+    if(type==='hs') input.placeholder='Masukkan kode HS (contoh: 8471.30)';
+    else if(type==='desc') input.placeholder='Masukkan deskripsi produk...';
+    else input.placeholder='Cari regulasi lartas...';
+}
+
+function searchINSW(){
+    const query=document.getElementById('insw-search').value.trim();
+    if(!query){document.getElementById('insw-search').style.borderColor='var(--error)';setTimeout(()=>document.getElementById('insw-search').style.borderColor='',1500);return}
+    const url='https://insw.go.id/intr';
+    window.open(url,'_blank','noopener');
+    showToast('🔗 Portal INSW dibuka — cari: '+query);
+}
+
+function showToast(msg){
+    let toast=document.getElementById('insw-toast');
+    if(!toast){
+        toast=document.createElement('div');
+        toast.id='insw-toast';
+        toast.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--bg-secondary);border:1px solid var(--border-glass);color:var(--text-primary);padding:12px 24px;border-radius:10px;font-size:0.85rem;z-index:9999;box-shadow:0 8px 32px rgba(0,0,0,0.4);transition:transform 0.4s cubic-bezier(0.4,0,0.2,1),opacity 0.4s;opacity:0';
+        document.body.appendChild(toast);
+    }
+    toast.textContent=msg;
+    toast.style.transform='translateX(-50%) translateY(0)';toast.style.opacity='1';
+    setTimeout(()=>{toast.style.transform='translateX(-50%) translateY(80px)';toast.style.opacity='0'},3500);
+}
+
+// Chip click
+document.querySelectorAll('.chip').forEach(chip=>{
+    chip.addEventListener('click',()=>{
+        document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+        chip.classList.add('active');
+        document.getElementById('product-input').value=chip.dataset.text;
+    });
+});
+
+// Drag and drop
+const zone=document.getElementById('upload-zone');
+zone.addEventListener('dragover',(e)=>{e.preventDefault();zone.classList.add('dragover')});
+zone.addEventListener('dragleave',()=>zone.classList.remove('dragover'));
+zone.addEventListener('drop',(e)=>{e.preventDefault();zone.classList.remove('dragover');zone.innerHTML='<p style="color:var(--success)">✓ File diterima! Menganalisis...</p>';setTimeout(()=>classify(),500)});
+
+// Classify
+function classify(){
+    const input=document.getElementById('product-input').value.trim();
+    if(!input){document.getElementById('product-input').style.borderColor='var(--error)';setTimeout(()=>document.getElementById('product-input').style.borderColor='',1500);return}
+
+    // Find matching data
+    currentData=examples[input]||examples[Object.keys(examples)[0]];
+
+    // Show processing
+    document.getElementById('processing').classList.add('active');
+    document.getElementById('results').classList.remove('active');
+    document.querySelector('.input-section').style.display='none';
+
+    setTimeout(()=>{
+        document.getElementById('processing').classList.remove('active');
+        showResults(currentData);
+    },2000);
+}
+
+function showResults(data){
+    document.getElementById('result-code').textContent=data.code;
+    document.getElementById('result-name').textContent=data.name;
+    document.getElementById('conf-value').textContent=data.confidence+'%';
+
+    // Tree
+    const treeContainer=document.querySelector('.class-tree');
+    const existingItems=treeContainer.querySelectorAll('.tree-item');
+    existingItems.forEach((item,i)=>{
+        item.querySelector('.tree-level').textContent=data.tree[i]?.level||'';
+        item.querySelector('.tree-text').innerHTML=data.tree[i]?.text||'';
+    });
+
+    // Tariff
+    const tariffValues=document.querySelectorAll('.tariff-value');
+    tariffValues[0].textContent=data.tariff.bm;
+    tariffValues[1].textContent=data.tariff.ppn;
+    tariffValues[2].textContent=data.tariff.pph;
+
+    // Update alt items with INSW links
+    const altContainer=document.querySelector('.results-section .card:last-child');
+    if(data.alts && altContainer){
+        const altItems=altContainer.querySelectorAll('.alt-item');
+        altItems.forEach((item,i)=>{
+            if(data.alts[i]){
+                const codeEl=item.querySelector('.alt-code');
+                if(codeEl)codeEl.textContent=data.alts[i].code;
+                const nameEl=item.querySelector('.alt-name');
+                if(nameEl)nameEl.textContent=data.alts[i].name;
+                const confEl=item.querySelector('.alt-confidence');
+                if(confEl){confEl.textContent=data.alts[i].conf;confEl.className='alt-confidence '+data.alts[i].level}
+                const inswBtn=item.querySelector('.alt-insw');
+                if(inswBtn)inswBtn.setAttribute('onclick',"event.stopPropagation();openINSW('"+data.alts[i].code+"')");
+            }
+        });
+    }
+
+    // Auto-fill INSW search with the result code
+    const inswInput=document.getElementById('insw-search');
+    if(inswInput) inswInput.value=data.code;
+
+    // Show results
+    document.getElementById('results').classList.add('active');
+    document.querySelector('.input-section').style.display='block';
+
+    // Animate confidence bar
+    setTimeout(()=>{document.getElementById('conf-fill').style.width=data.confidence+'%'},200);
+
+    // Animate tree items
+    document.querySelectorAll('.tree-item').forEach((item,i)=>{
+        setTimeout(()=>item.classList.add('visible'),200+i*150);
+    });
+}
+
+// Copy code
+function copyCode(){
+    const code=document.getElementById('result-code').textContent;
+    navigator.clipboard.writeText(code).then(()=>{
+        const btn=document.getElementById('copy-btn');
+        btn.textContent='✓ Tersalin!';btn.classList.add('copied');
+        setTimeout(()=>{btn.textContent='📋 Salin Kode';btn.classList.remove('copied')},2000);
+    });
+}
+
+// Load from history
+function loadHistory(code,name,conf){
+    const key=Object.keys(examples).find(k=>examples[k].code===code);
+    if(key){
+        document.getElementById('product-input').value=key;
+        currentData=examples[key];
+        document.getElementById('processing').classList.remove('active');
+        showResults(currentData);
+        window.scrollTo({top:0,behavior:'smooth'});
+    }
+}
+</script>
+</body>
+</html>
